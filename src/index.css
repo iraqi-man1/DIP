@@ -12,6 +12,7 @@
   --color-soft: #aabdcf;
   --color-dim: #8198ad;
   --color-accent: #46c8e8;
+  --color-accent-strong: #74d9f0;
   --color-accent-deep: #123f52;
   --color-sobel: #3f8cf0;
   --color-prewitt: #d08a1e;
@@ -26,6 +27,27 @@
 }
 
 @layer base {
+  :root { color-scheme: dark; }
+  /* For bright rooms and projectors. Series colours are separate steps, checked against white. */
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --color-ground: #eef3f7;
+    --color-panel: #ffffff;
+    --color-raised: #dfe8ef;
+    --color-line: #c3d0dc;
+    --color-ink: #0d2031;
+    --color-soft: #38506a;
+    --color-dim: #526a80;
+    --color-accent: #08708f;
+    --color-accent-strong: #0a5a73;
+    --color-accent-deep: #cfe9f2;
+    --color-sobel: #2a6fd6;
+    --color-prewitt: #b06f0c;
+    --color-canny: #009383;
+    --color-danger: #b3261e;
+  }
+  ::selection { background: var(--color-accent); color: var(--color-ground); }
+  dialog::backdrop { background: var(--color-ground); }
   html { scroll-behavior: smooth; scrollbar-color: var(--color-line) var(--color-ground); }
   body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; }
   h1, h2, h3 { font-stretch: 112%; font-weight: 620; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
@@ -45,9 +67,9 @@
   .range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--tint, var(--color-accent)); }
   .range::-webkit-slider-thumb {
     appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
-    background: var(--color-ink); border: 3px solid var(--tint, var(--color-accent));
+    background: var(--color-panel); border: 3px solid var(--tint, var(--color-accent));
   }
-  .range::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--color-ink); border: 3px solid var(--tint, var(--color-accent)); }
+  .range::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--color-panel); border: 3px solid var(--tint, var(--color-accent)); }
   .range:disabled { opacity: 0.4; }
   .prose-lab p { max-width: 68ch; color: var(--color-soft); }
   .prose-lab strong { color: var(--color-ink); font-weight: 600; }

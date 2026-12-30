@@ -34,7 +34,7 @@ export function Dashboard() {
         <div>
           <p className="max-w-[52ch] text-soft">EdgeLab runs Sobel, Prewitt and Canny side by side on your own images and measures how they differ in speed, density and accuracy.</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-[#74d9f0]">Open the image studio<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Open the image studio<ArrowRight size={17} aria-hidden="true" /></Link>
             <Link to="/learn/edge-detection" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">Learn how it works</Link>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { type ButtonHTMLAttributes, type CSSProperties, type ReactNode, useEffec
 
 export function Button({ variant = 'quiet', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'quiet' | 'ghost' }) {
   const look = {
-    primary: 'bg-accent text-ground hover:bg-[#74d9f0]',
+    primary: 'bg-accent text-ground hover:bg-accent-strong',
     quiet: 'border border-line bg-raised text-ink hover:border-dim',
     ghost: 'text-soft hover:bg-raised hover:text-ink',
   }[variant]

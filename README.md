@@ -19,7 +19,7 @@ npm run preview    # serve the production build
 | Page | Purpose |
 | --- | --- |
 | Overview | Introduction, with a live brightness profile of one image row |
-| Studio | Upload, adjust and inspect: grid, side-by-side and before/after views, linked zoom, PNG and ZIP download |
+| Studio | Upload, adjust and inspect: grid, side-by-side, before/after and agreement views, linked zoom, pixel lens, full-screen presentation, PNG and ZIP download |
 | Comparison | Timing, edge pixels, density, ground-truth scores, benchmark by image size, PDF and CSV export |
 | Noise test | Gaussian and salt and pepper noise, with a sweep over seven levels |
 | History | Past experiments, stored in the browser, with restore |
@@ -34,6 +34,10 @@ npm run preview    # serve the production build
 **Precision, recall, F1.** Calculated only when a ground truth is loaded; otherwise they are left out of the page, the CSV and the PDF. The file must match the image's dimensions and be a black and white edge map. A detection counts if it lies within the chosen distance of a true edge (default 1 px). At 0 px these are the ordinary per-pixel scores. This is distance-tolerant matching, not the one-to-one assignment used by the BSDS benchmark, so do not compare the two. Precision is reported as undefined if nothing is detected.
 
 **Self-agreement (noise sweep).** F1 between a detector's output on the noisy image and on the clean one. It shows stability, not accuracy.
+
+**Agreement map.** Each pixel marked by any detector is coloured by which detectors have an edge at it or directly beside it. The one-pixel allowance stops differences in line width from counting as disagreement.
+
+**Summary sentences.** Median times within 8% of the fastest are reported as a tie, as are F1 scores equal to three decimals.
 
 **Noise.** Seeded and reproducible. One sample per pixel is applied to all channels, so the stated level is what the detectors see.
 

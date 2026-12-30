@@ -8,11 +8,14 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const DEFAULT_NOISE: NoiseSettings = { type: 'none', sigma: 20, density: 0.05, seed: 1 }
 
-/** Colours validated for colour-vision deficiency against the panel surface. */
+/**
+ * `color` follows the theme; both steps are validated for colour-vision deficiency. `rgb` is the
+ * fixed colour used inside pictures and the PDF, where the background does not change.
+ */
 export const ALGO_META: Record<Algorithm, { name: string; color: string; rgb: [number, number, number] }> = {
-  sobel: { name: 'Sobel', color: '#3f8cf0', rgb: [63, 140, 240] },
-  prewitt: { name: 'Prewitt', color: '#d08a1e', rgb: [208, 138, 30] },
-  canny: { name: 'Canny', color: '#1fa8a0', rgb: [31, 168, 160] },
+  sobel: { name: 'Sobel', color: 'var(--color-sobel)', rgb: [63, 140, 240] },
+  prewitt: { name: 'Prewitt', color: 'var(--color-prewitt)', rgb: [208, 138, 30] },
+  canny: { name: 'Canny', color: 'var(--color-canny)', rgb: [31, 168, 160] },
 }
 
 /** Longest side of the working image. Larger uploads are reduced to this with area averaging. */

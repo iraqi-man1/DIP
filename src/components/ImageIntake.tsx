@@ -1,8 +1,11 @@
 import { ImageUp } from 'lucide-react'
-import { type DragEvent, useRef, useState } from 'react'
+import { type DragEvent, useMemo, useRef, useState } from 'react'
+import { rgbaToImageData } from '@/lib/image/render'
 import { SAMPLES } from '@/lib/image/samples'
 import { useWorkspace } from '@/store/workspace'
+import { createTestChart } from '@/lib/image/testChart'
 import { Spinner } from './ui/controls'
+import { PixelCanvas } from './viewer'
 
 const ACCEPT = 'image/png,image/jpeg,.png,.jpg,.jpeg'
 
@@ -63,6 +66,17 @@ export function SampleButtons() {
   )
 }
 
+function SampleThumb({ id }: { id: string }) {
+  const chart = useMemo(() => {
+    if (id !== 'chart') return null
+    const c = createTestChart()
+    return rgbaToImageData(c.rgba, c.width, c.height)
+  }, [id])
+  return chart
+    ? <PixelCanvas image={chart} label="" className="object-cover" />
+    : <img src={`${import.meta.env.BASE_URL}samples/${id}.png`} alt="" className="size-full object-cover transition-transform duration-200 ease-out group-hover:scale-105" />
+}
+
 /** Shown on every workspace page until an image is loaded. */
 export function ImageIntake() {
   const { loadFile, loadSample, loadingImage } = useWorkspace()
@@ -70,16 +84,16 @@ export function ImageIntake() {
   return (
     <div {...handlers} className={`grid min-h-[380px] place-items-center rounded-lg border border-dashed p-6 transition-colors ${over ? 'border-accent bg-accent-deep' : 'border-dim/60 bg-panel'}`}>
       {loadingImage ? <Spinner label="Opening image" /> : (
-        <div className="w-full max-w-2xl text-center">
+        <div className="w-full max-w-3xl text-center">
           <h2 className="text-xl">{over ? 'Drop to open' : 'Drop an image here'}</h2>
           <p className="mt-2 text-sm text-soft">PNG or JPEG, up to 30 MB</p>
-          <FileButton label="Choose image" onFile={(f) => void loadFile(f)} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md bg-accent px-4 font-medium text-ground transition-colors hover:bg-[#74d9f0]" />
+          <FileButton label="Choose image" onFile={(f) => void loadFile(f)} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md bg-accent px-4 font-medium text-ground transition-colors hover:bg-accent-strong" />
           <p className="mt-8 text-sm text-soft">Or start with a sample</p>
-          <div className="mt-3 grid grid-cols-1 gap-2 text-left sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-2 gap-3 text-left sm:grid-cols-4">
             {SAMPLES.map((s) => (
-              <button key={s.id} type="button" onClick={() => void loadSample(s.id)} className="rounded-md border border-line bg-raised px-3 py-2.5 text-left transition-colors hover:border-accent">
-                <span className="block text-sm font-medium">{s.name}</span>
-                <span className="block text-xs text-dim">{s.note}</span>
+              <button key={s.id} type="button" onClick={() => void loadSample(s.id)} className="group flex flex-col overflow-hidden rounded-md border border-line bg-raised text-left transition-colors hover:border-accent">
+                <span className="block aspect-[4/3] w-full overflow-hidden bg-black"><SampleThumb id={s.id} /></span>
+                <span className="block px-3 py-2"><span className="block text-sm font-medium">{s.name}</span><span className="block text-xs text-soft">{s.note}</span></span>
               </button>
             ))}
           </div>

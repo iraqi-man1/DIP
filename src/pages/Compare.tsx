@@ -13,6 +13,7 @@ import { describeNoise, describeSettings } from '@/lib/export/describe'
 import { downloadCsv } from '@/lib/export/download'
 import { downloadPdf } from '@/lib/export/pdf'
 import { int, ms, pct, score } from '@/lib/format'
+import { headline } from '@/lib/summary'
 import { type Algorithm, ALGORITHMS, type DetectionResult } from '@/lib/types'
 import { benchmarkKey, useWorkspace } from '@/store/workspace'
 
@@ -37,6 +38,8 @@ export function Compare() {
       <WorkspaceStatus />
       {action.error && <div className="mb-4"><Notice kind="error" onDismiss={action.clear}>{action.error}</Notice></div>}
       {!s.image ? <ImageIntake /> : !full ? <div className="grid min-h-60 place-items-center"><Spinner label="Measuring" /></div> : (
+        <>
+        <Headline r={full} />
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-5">
             <ResultsTable r={full} />
@@ -56,7 +59,7 @@ export function Compare() {
           </div>
           <div className="space-y-5">
             <GroundTruthPanel />
-            <Summary r={full} />
+            <Overlap r={full} />
             <Panel title="How this is measured">
               <div className="space-y-3 text-sm text-soft">
                 <p>Time runs from the greyscale input to the binary edge map, and includes Canny's smoothing. Each detector is warmed up first and the order rotates between runs.</p>
@@ -66,6 +69,7 @@ export function Compare() {
             </Panel>
           </div>
         </div>
+        </>
       )}
     </div>
   )
@@ -91,33 +95,30 @@ function ResultsTable({ r }: { r: Full }) {
   )
 }
 
-function Summary({ r }: { r: Full }) {
+function Overlap({ r }: { r: Full }) {
   const pairs = useMemo(
     () => ([['sobel', 'prewitt'], ['sobel', 'canny'], ['prewitt', 'canny']] as const).map(([a, b]) => ({ a, b, j: jaccard(r[a].edges, r[b].edges) })),
     [r.sobel.edges, r.prewitt.edges, r.canny.edges], // eslint-disable-line
   )
-  const by = (f: (d: DetectionResult) => number, sign: 1 | -1) => [...ALGORITHMS].sort((a, b) => sign * (f(r[a]) - f(r[b])))
-  const speed = by((d) => d.timing.median, 1)
-  const dense = by((d) => d.density, -1)
-  const best = r.sobel.accuracy ? by((d) => d.accuracy!.f1, -1) : null
   const n = (a: Algorithm) => ALGO_META[a].name
-  // Scores that agree to the three decimals shown are reported as a tie.
-  const top = best?.filter((a) => r[a].accuracy!.f1.toFixed(3) === r[best[0]!].accuracy!.f1.toFixed(3))
-  const ratio = r[speed[2]!].timing.median / r[speed[0]!].timing.median
-  const spread = r[dense[2]!].density ? r[dense[0]!].density / r[dense[2]!].density : null
   return (
-    <Panel title="Statistical summary">
-      <dl className="space-y-3 text-sm">
-        <div><dt className="text-dim">Fastest</dt><dd>{n(speed[0]!)}, {ratio.toFixed(1)} times as fast as {n(speed[2]!)}</dd></div>
-        <div><dt className="text-dim">Most edge pixels</dt><dd>{n(dense[0]!)}{spread ? `, ${spread.toFixed(1)} times as many as ${n(dense[2]!)}` : `. ${n(dense[2]!)} found none`}</dd></div>
-        {best && top && <div><dt className="text-dim">Highest F1</dt><dd>{top.map(n).join(' and ')}{top.length > 1 && ', tied'} at {r[best[0]!].accuracy!.f1.toFixed(3)}, with these settings</dd></div>}
-        <div>
-          <dt className="text-dim">Overlap between edge maps</dt>
-          {pairs.map((p) => <dd key={p.a + p.b} className="flex justify-between gap-2"><span>{n(p.a)} and {n(p.b)}</span><span className="font-mono text-[13px]">{p.j === null ? 'both empty' : pct(p.j * 100, 1)}</span></dd>)}
-          <dd className="mt-1 text-xs text-dim">Shared edge pixels as a share of all edge pixels in either map (Jaccard index).</dd>
-        </div>
+    <Panel title="Overlap between edge maps">
+      <dl className="space-y-1.5 text-sm">
+        {pairs.map((p) => <div key={p.a + p.b} className="flex justify-between gap-2"><dt>{n(p.a)} and {n(p.b)}</dt><dd className="font-mono text-[13px]">{p.j === null ? 'both empty' : pct(p.j * 100, 1)}</dd></div>)}
       </dl>
+      <p className="mt-3 text-sm text-dim">Shared edge pixels as a share of all edge pixels in either map (Jaccard index).</p>
     </Panel>
+  )
+}
+
+/** The findings in words, before any table or chart. */
+function Headline({ r }: { r: Full }) {
+  const { lead, rest } = headline(r)
+  return (
+    <section aria-label="Summary" className="mb-6 max-w-[75ch]">
+      <p className="text-xl leading-snug font-medium sm:text-2xl">{lead}</p>
+      <p className="mt-2 text-soft">{rest.join(' ')}</p>
+    </section>
   )
 }
 

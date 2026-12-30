@@ -1,6 +1,7 @@
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { currentTheme, setTheme } from '@/lib/theme'
 
 const LINKS = [
   { to: '/', label: 'Overview' },
@@ -13,7 +14,9 @@ const LINKS = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const [theme, setThemeState] = useState(currentTheme)
   const { pathname } = useLocation()
+  const next = theme === 'dark' ? 'light' : 'dark'
   useEffect(() => setOpen(false), [pathname])
 
   return (
@@ -35,7 +38,11 @@ export function Shell({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
           </nav>
-          <button className="ml-auto p-2 md:hidden" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+          <button className="ml-auto rounded-md p-2 text-soft transition-colors hover:bg-raised hover:text-ink" aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}
+            onClick={() => { setTheme(next); setThemeState(next) }}>
+            {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+          <button className="-ml-6 p-2 md:hidden" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>

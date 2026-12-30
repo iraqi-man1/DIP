@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react'
+import { Download, Minus, MoveHorizontal, Plus } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { ALGO_META } from '@/lib/defaults'
 import { downloadResult } from '@/lib/export/download'
@@ -11,7 +11,7 @@ import { PixelCanvas, useViewer, ViewSurface } from './viewer'
 
 export const VIEW_OPTIONS: { value: ResultView; label: string }[] = [
   { value: 'edges', label: 'Edge map' },
-  { value: 'magnitude', label: 'Gradient magnitude' },
+  { value: 'magnitude', label: 'Gradient' },
   { value: 'overlay', label: 'Overlay' },
 ]
 
@@ -22,13 +22,13 @@ export function AlgoMark({ a }: { a: Algorithm }) {
 function Pane({ title, readout, children, footer, action }: { title: ReactNode; readout: string; children: ReactNode; footer: ReactNode; action?: ReactNode }) {
   return (
     <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-panel">
-      <figcaption className="flex h-11 items-center gap-2 pr-1.5 pl-3">
+      <figcaption className="flex h-9 items-center gap-2 pr-1 pl-3">
         <span className="flex items-center gap-2 font-medium">{title}</span>
         <span className="ml-auto truncate font-mono text-xs text-soft">{readout}</span>
         {action}
       </figcaption>
       {children}
-      <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 font-mono text-xs text-soft">{footer}</div>
+      <div className="flex min-h-7 flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1 font-mono text-xs text-soft">{footer}</div>
     </figure>
   )
 }
@@ -87,25 +87,40 @@ export function ResultPane({ a, view }: { a: Algorithm; view: ResultView }) {
   )
 }
 
-export function ViewerToolbar({ view, onView, children }: { view: ResultView; onView: (v: ResultView) => void; children?: ReactNode }) {
+export function ViewerToolbar({ view, onView, children, tools, hideView }: {
+  view: ResultView
+  onView: (v: ResultView) => void
+  children?: ReactNode
+  /** Extra controls after the zoom buttons. */
+  tools?: ReactNode
+  hideView?: boolean
+}) {
   const v = useViewer()
   return (
     <div className="mb-3 flex flex-wrap items-center gap-3">
       {children}
-      <Segmented hideLabel label="Result view" options={VIEW_OPTIONS} value={view} onChange={onView} />
+      {!hideView && <Segmented hideLabel label="Result view" options={VIEW_OPTIONS} value={view} onChange={onView} />}
       <div className="ml-auto flex items-center gap-1">
-        <Button variant="ghost" aria-label="Zoom out" onClick={() => v.zoomAt(1 / 1.5)} disabled={v.view.scale <= 1}>−</Button>
+        <Button variant="ghost" aria-label="Zoom out" onClick={() => v.zoomAt(1 / 1.5)} disabled={v.view.scale <= 1}><Minus size={16} /></Button>
         <span className="w-14 text-center font-mono text-xs text-soft">{Math.round(v.view.scale * 100)}%</span>
-        <Button variant="ghost" aria-label="Zoom in" onClick={() => v.zoomAt(1.5)}>+</Button>
+        <Button variant="ghost" aria-label="Zoom in" onClick={() => v.zoomAt(1.5)}><Plus size={16} /></Button>
         <Button variant="ghost" onClick={v.fit} disabled={v.view.scale === 1}>Fit</Button>
+        {tools}
       </div>
     </div>
   )
 }
 
+/** Height used by everything around the two rows of pictures: page header, toolbar and pane captions. */
+const GRID_CHROME = '156px + 2 * 68px'
+
+/** Two by two, narrowed on desktop so that all four pictures fit on the screen at once. */
 export function SideBySide({ view }: { view: ResultView }) {
+  const image = useWorkspace((s) => s.image)
+  if (!image) return null
+  const fit = `max(480px, calc((100dvh - (${GRID_CHROME})) * ${image.width / image.height} + 12px))`
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="mx-auto grid gap-3 sm:grid-cols-2 lg:max-w-(--fit)" style={{ '--fit': fit } as React.CSSProperties}>
       <OriginalPane />
       {ALGORITHMS.map((a) => <ResultPane key={a} a={a} view={view} />)}
     </div>
@@ -124,7 +139,7 @@ export function OneRow({ view }: { view: ResultView }) {
 
 type Source = 'original' | Algorithm
 
-export function BeforeAfter({ view }: { view: ResultView }) {
+export function BeforeAfter({ view, maxHeight = '66vh' }: { view: ResultView; maxHeight?: string }) {
   const [split, setSplit] = useState(0.5)
   const [left, setLeft] = useState<Source>('original')
   const [right, setRight] = useState<Source>('canny')
@@ -144,13 +159,13 @@ export function BeforeAfter({ view }: { view: ResultView }) {
         <Segmented label="Left" options={options} value={left} onChange={setLeft} />
         <Segmented label="Right" options={options} value={right} onChange={setRight} />
       </div>
-      <div className="relative mx-auto" style={{ maxWidth: `calc(72vh * ${image.width / image.height})` }}>
+      <div className="relative mx-auto" style={{ maxWidth: `calc(${maxHeight} * ${image.width / image.height})` }}>
         <ViewSurface width={image.width} height={image.height} label="Before and after comparison" onDragHandle={(f) => setSplit(Math.min(1, Math.max(0, f)))}>
           <div className="absolute inset-0">{rightImg && <PixelCanvas image={rightImg} label={`Right: ${right}`} />}</div>
           <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - clip}% 0 0)` }}>{leftImg && <PixelCanvas image={leftImg} label={`Left: ${left}`} />}</div>
         </ViewSurface>
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 bg-accent" style={{ left: `calc(${split * 100}% - 1px)` }}>
-          <div className="absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full bg-accent text-sm font-semibold text-ground">↔</div>
+          <div className="absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full bg-accent text-ground"><MoveHorizontal size={18} /></div>
         </div>
       </div>
       <div className="p-3">

@@ -7,10 +7,18 @@ interface View {
   oy: number
 }
 
+/** Pointer position in image pixels, and on screen for anything that follows it. */
+interface Cursor {
+  x: number
+  y: number
+  clientX: number
+  clientY: number
+}
+
 interface Viewer {
   view: View
-  cursor: { x: number; y: number } | null
-  setCursor: (c: { x: number; y: number } | null) => void
+  cursor: Cursor | null
+  setCursor: (c: Cursor | null) => void
   zoomAt: (factor: number, px?: number, py?: number) => void
   pan: (dx: number, dy: number) => void
   fit: () => void
@@ -111,7 +119,7 @@ export function ViewSurface({ width, height, children, label, onDragHandle }: {
         const at = local(e.clientX, e.clientY)
         const ix = Math.floor(((at.px + view.ox) / view.scale) * width)
         const iy = Math.floor(((at.py + view.oy) / view.scale) * height)
-        setCursor(ix >= 0 && iy >= 0 && ix < width && iy < height ? { x: ix, y: iy } : null)
+        setCursor(ix >= 0 && iy >= 0 && ix < width && iy < height ? { x: ix, y: iy, clientX: e.clientX, clientY: e.clientY } : null)
         const prev = pointers.current.get(e.pointerId)
         if (!prev) return
         const all = pointers.current
