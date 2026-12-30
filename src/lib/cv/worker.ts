@@ -27,6 +27,7 @@ scope.onmessage = async (event: MessageEvent<{ id: number; request: WorkerReques
       case 'setImage': engine.setImage(request.image); break
       case 'setGroundTruth': engine.setGroundTruth(request.mask); break
       case 'run': value = engine.run(request); break
+      case 'sampleRound': value = engine.sampleRound(request); break
       case 'benchmark': value = engine.benchmark(request, progress); break
       case 'sweep': value = engine.sweep(request, progress); break
       case 'stages': value = engine.stages(request.algorithm, request.settings); break

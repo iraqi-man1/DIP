@@ -24,6 +24,14 @@ export interface ImageInput {
   rgba: Uint8ClampedArray
 }
 
+type Batches = Partial<Record<Algorithm, number>>
+
+export interface RoundSample {
+  /** Milliseconds per detector. */
+  times: Batches
+  batches: Batches
+}
+
 interface Prepared {
   key: string
   rgba: Uint8ClampedArray
@@ -39,6 +47,8 @@ export class Engine {
   private prepared: Prepared | null = null
   private truth: Mat | null = null
   private readonly cv: CV
+  /** Test hook reporting the order in which detectors are timed. */
+  onTimed?: (a: Algorithm) => void
 
   constructor(cv: CV) {
     this.cv = cv
@@ -65,10 +75,10 @@ export class Engine {
 
   run(req: { algorithms: Algorithm[]; settings: Settings; noise: NoiseSettings; tolerance: number; repeats: number }): RunResponse {
     const { gray, rgba } = this.prepare(req.noise)
-    const results = req.algorithms.map((algorithm) => {
-      const samples = this.time(gray, [algorithm], req.settings, req.repeats)[algorithm]!
-      return this.measure(gray, algorithm, req.settings, req.tolerance, samples)
-    })
+    // Timed together, not one after another: a brief slowdown of the machine then affects every
+    // detector alike instead of making whichever was running look slow.
+    const samples = this.time(gray, req.algorithms, req.settings, req.repeats)
+    const results = req.algorithms.map((a) => this.measure(gray, a, req.settings, req.tolerance, samples[a]!))
     const noisy = req.noise.type === 'none' ? null : rgba
     return { results, noisy, psnr: noisy ? psnr(bytes(this.cleanGray!), bytes(gray)) : null }
   }
@@ -86,7 +96,7 @@ export class Engine {
         const src = track(new cv.Mat())
         if (scale === 1) gray.copyTo(src)
         else cv.resize(gray, src, new cv.Size(w, h), 0, 0, cv.INTER_AREA)
-        const t = this.time(src, [...ALGORITHMS], req.settings, req.repeats)
+        const t = this.time(src, ALGORITHMS, req.settings, req.repeats)
         onProgress?.(i + 1, req.scales.length)
         return {
           scale,
@@ -229,30 +239,54 @@ export class Engine {
   }
 
   /**
-   * Wall-clock samples in ms from greyscale input to binary map. Each detector is warmed up,
-   * then the order rotates between repeats so no detector always runs first. Browsers round
-   * performance.now(), so very fast calls are batched until one sample spans about 2 ms.
+   * One timed round of all three detectors, for measurements that must stay interruptible.
+   * Pass back the returned `batches` so later rounds skip calibration.
    */
-  private time(gray: Mat, algorithms: Algorithm[], settings: Settings, repeats: number): Partial<Record<Algorithm, number[]>> {
-    const once = (a: Algorithm, batch: number) => {
-      const start = performance.now()
-      for (let i = 0; i < batch; i++) detect(this.cv, gray, a, settings).delete()
-      return (performance.now() - start) / batch
-    }
-    const batches = new Map(
-      algorithms.map((a) => {
-        once(a, 1)
-        return [a, Math.min(50, Math.max(1, Math.ceil(2 / Math.max(once(a, 2), 0.04))))] as const
-      }),
-    )
+  sampleRound(req: { settings: Settings; noise: NoiseSettings; round: number; batches: Batches | null }): RoundSample {
+    const { gray } = this.prepare(req.noise)
+    const batches = req.batches ?? this.calibrate(gray, ALGORITHMS, req.settings)
+    return { times: this.round(gray, ALGORITHMS, req.settings, batches, req.round), batches }
+  }
+
+  /**
+   * Wall-clock samples in ms from greyscale input to binary map. A single live sample skips
+   * calibration to keep the controls responsive.
+   */
+  private time(gray: Mat, algorithms: readonly Algorithm[], settings: Settings, repeats: number): Partial<Record<Algorithm, number[]>> {
+    const batches = repeats > 1 ? this.calibrate(gray, algorithms, settings) : {}
     const out: Partial<Record<Algorithm, number[]>> = Object.fromEntries(algorithms.map((a) => [a, [] as number[]]))
     for (let r = 0; r < repeats; r++) {
-      for (let k = 0; k < algorithms.length; k++) {
-        const a = algorithms[(k + r) % algorithms.length]!
-        out[a]!.push(once(a, batches.get(a)!))
-      }
+      const times = this.round(gray, algorithms, settings, batches, r)
+      for (const a of algorithms) out[a]!.push(times[a]!)
     }
     return out
+  }
+
+  /** Warms each detector up and picks a batch size so that one sample spans about 2 ms, because browsers round performance.now(). */
+  private calibrate(gray: Mat, algorithms: readonly Algorithm[], settings: Settings): Batches {
+    const batches: Batches = {}
+    for (const a of algorithms) {
+      this.timeOnce(gray, a, settings, 1)
+      batches[a] = Math.min(50, Math.max(1, Math.ceil(2 / Math.max(this.timeOnce(gray, a, settings, 2), 0.04))))
+    }
+    return batches
+  }
+
+  /** Times each detector once. The order rotates by round so that none always runs first. */
+  private round(gray: Mat, algorithms: readonly Algorithm[], settings: Settings, batches: Batches, r: number): Batches {
+    const times: Batches = {}
+    for (let k = 0; k < algorithms.length; k++) {
+      const a = algorithms[(k + r) % algorithms.length]!
+      times[a] = this.timeOnce(gray, a, settings, batches[a] ?? 1)
+    }
+    return times
+  }
+
+  private timeOnce(gray: Mat, a: Algorithm, settings: Settings, batch: number): number {
+    this.onTimed?.(a)
+    const start = performance.now()
+    for (let i = 0; i < batch; i++) detect(this.cv, gray, a, settings).delete()
+    return (performance.now() - start) / batch
   }
 
   private prepare(noise: NoiseSettings): Prepared {

@@ -1,4 +1,5 @@
 import type { BenchmarkPoint, RunResponse, StagesResponse, SweepPoint } from '../types'
+import type { RoundSample } from './engine'
 import type { WorkerReply, WorkerRequest } from './protocol'
 
 type Progress = (done: number, total: number) => void
@@ -48,6 +49,7 @@ export class EdgeClient {
   setImage = (r: Req<'setImage'>) => this.send<void>({ op: 'setImage', ...r })
   setGroundTruth = (r: Req<'setGroundTruth'>) => this.send<void>({ op: 'setGroundTruth', ...r })
   run = (r: Req<'run'>) => this.send<RunResponse>({ op: 'run', ...r })
+  sampleRound = (r: Req<'sampleRound'>) => this.send<RoundSample>({ op: 'sampleRound', ...r })
   benchmark = (r: Req<'benchmark'>, onProgress?: Progress) => this.send<BenchmarkPoint[]>({ op: 'benchmark', ...r }, onProgress)
   sweep = (r: Req<'sweep'>, onProgress?: Progress) => this.send<SweepPoint[]>({ op: 'sweep', ...r }, onProgress)
   stages = (r: Req<'stages'>) => this.send<StagesResponse>({ op: 'stages', ...r })

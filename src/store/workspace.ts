@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { getClient } from '@/lib/cv/client'
+import type { RoundSample } from '@/lib/cv/engine'
+import { summarise } from '@/lib/cv/stats'
 import { DEFAULT_NOISE, DEFAULT_SETTINGS } from '@/lib/defaults'
 import { buildGroundTruth, downscaleMask, type Polarity, toLuma } from '@/lib/image/groundTruth'
 import { type DecodedImage, decodeImage } from '@/lib/image/load'
@@ -78,7 +80,7 @@ export interface WorkspaceState {
   dismissError(): void
 }
 
-const MEASURE_REPEATS = 9
+const MEASURE_REPEATS = 15
 const SETTLE_MS = 450
 const VAULT_SIZE = 6
 
@@ -117,7 +119,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         const stale = ALGORITHMS.filter((a) => done.get(a) !== algorithmKey(s, a))
         if (!stale.length) break
         for (const a of stale) done.set(a, algorithmKey(s, a))
-        await execute(s, stale, 1)
+        await execute(s, stale)
         set({ settled: false })
       }
     } catch (e) {
@@ -129,18 +131,36 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     if (get().image && !get().error) timer = setTimeout(measure, SETTLE_MS)
   }
 
-  /** After the controls rest, time all three detectors together and log the experiment. */
+  /**
+   * After the controls rest, time all three detectors together and log the experiment. Rounds
+   * are sent one at a time, so moving a control interrupts the measurement immediately.
+   */
   async function measure() {
     if (running) return
     running = true
     const s = get()
-    const key = ALGORITHMS.map((a) => algorithmKey(s, a)).join()
+    const keyOf = (w: WorkspaceState) => ALGORITHMS.map((a) => algorithmKey(w, a)).join()
+    const key = keyOf(s)
     try {
-      await execute(s, [...ALGORITHMS], MEASURE_REPEATS)
+      const samples: Record<Algorithm, number[]> = { sobel: [], prewitt: [], canny: [] }
+      let batches: RoundSample['batches'] | null = null
+      for (let round = 0; round < MEASURE_REPEATS && keyOf(get()) === key; round++) {
+        const r: RoundSample = await getClient().sampleRound({ settings: s.settings, noise: s.noise, round, batches })
+        batches = r.batches
+        for (const a of ALGORITHMS) samples[a].push(r.times[a]!)
+      }
       const now = get()
-      if (ALGORITHMS.map((a) => algorithmKey(now, a)).join() === key) {
-        set({ settled: true })
-        record(now, key)
+      const { sobel, prewitt, canny } = now.results
+      if (keyOf(now) === key && sobel && prewitt && canny) {
+        set({
+          settled: true,
+          results: {
+            sobel: { ...sobel, timing: summarise(samples.sobel) },
+            prewitt: { ...prewitt, timing: summarise(samples.prewitt) },
+            canny: { ...canny, timing: summarise(samples.canny) },
+          },
+        })
+        record(get(), key)
       }
     } catch (e) {
       set({ error: message(e) })
@@ -151,8 +171,8 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     if (now.image && ALGORITHMS.some((a) => done.get(a) !== algorithmKey(now, a))) void pump()
   }
 
-  async function execute(s: WorkspaceState, algorithms: Algorithm[], repeats: number) {
-    const r = await getClient().run({ algorithms, settings: s.settings, noise: s.noise, tolerance: s.tolerance, repeats })
+  async function execute(s: WorkspaceState, algorithms: Algorithm[]) {
+    const r = await getClient().run({ algorithms, settings: s.settings, noise: s.noise, tolerance: s.tolerance, repeats: 1 })
     if (get().image?.id !== s.image?.id) return
     const results = { ...get().results }
     for (const d of r.results) (results as Record<Algorithm, DetectionResult>)[d.algorithm] = d

@@ -66,3 +66,20 @@ it('the last teaching stage equals the detector output', () => {
   const { results } = engine.run(request)
   for (const r of results) expect(engine.stages(r.algorithm, DEFAULT_SETTINGS).stages.at(-1)!.data).toEqual(r.edges)
 })
+
+it('single timing rounds rotate the order and calibrate only once', () => {
+  const first = engine.sampleRound({ settings: DEFAULT_SETTINGS, noise: DEFAULT_NOISE, round: 0, batches: null })
+  const order: string[] = []
+  engine.onTimed = (a) => order.push(a)
+  const second = engine.sampleRound({ settings: DEFAULT_SETTINGS, noise: DEFAULT_NOISE, round: 1, batches: first.batches })
+  expect(order).toEqual(['prewitt', 'canny', 'sobel'])
+  expect(Object.values(second.times).every((t) => t > 0)).toBe(true)
+})
+
+it('interleaves the detectors while timing, so a slowdown cannot single one out', () => {
+  const order: string[] = []
+  engine.onTimed = (a) => order.push(a)
+  engine.run(request)
+  // The last 9 calls are the 3 timed rounds, each starting with a different detector.
+  expect(order.slice(-9)).toEqual(['sobel', 'prewitt', 'canny', 'prewitt', 'canny', 'sobel', 'canny', 'sobel', 'prewitt'])
+})

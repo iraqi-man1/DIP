@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compareToReference, dilateDisc, jaccard } from '@/lib/cv/metrics'
+import { compareToReference, dilateDisc } from '@/lib/cv/metrics'
+import { jaccard } from '@/lib/cv/metrics-pure'
 import type { CV } from '@/lib/cv/opencv'
 import { mean, median, sampleSd } from '@/lib/cv/stats'
 import { getCv, grayMat } from './cv'

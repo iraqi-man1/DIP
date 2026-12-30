@@ -1,0 +1,85 @@
+import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { AlgoMark } from '@/components/ResultPanes'
+import { Scanline } from '@/components/Scanline'
+import { Tex } from '@/components/Tex'
+import { usePageTitle } from '@/components/ui/controls'
+import { ALGO_META } from '@/lib/defaults'
+import type { Algorithm } from '@/lib/types'
+
+const CARDS: { a: Algorithm; summary: string; tex: string; facts: [string, string][] }[] = [
+  {
+    a: 'sobel', summary: 'Measures the gradient and gives the centre row extra weight, which smooths a little noise.',
+    tex: String.raw`G_x=\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}*I`,
+    facts: [['Published', '1968'], ['Edge width', 'About 2 px or more'], ['Settings', 'Kernel, direction, threshold']],
+  },
+  {
+    a: 'prewitt', summary: "The same idea with equal weights. The simplest of the three, and its result is usually close to Sobel's.",
+    tex: String.raw`G_x=\begin{bmatrix}-1&0&1\\-1&0&1\\-1&0&1\end{bmatrix}*I`,
+    facts: [['Published', '1970'], ['Edge width', 'About 2 px or more'], ['Settings', 'Direction, threshold']],
+  },
+  {
+    a: 'canny', summary: 'Smooths first, thins every edge to one pixel, then keeps weak edges only if they join a strong one.',
+    tex: String.raw`\begin{gathered}\lVert\nabla(G_\sigma * I)\rVert\\ \text{thin}\to\text{link by }T_{low},\,T_{high}\end{gathered}`,
+    facts: [['Published', '1986'], ['Edge width', '1 px'], ['Settings', 'Blur, two thresholds']],
+  },
+]
+
+export function Dashboard() {
+  usePageTitle('EdgeLab')
+  return (
+    <div className="mx-auto max-w-[1320px] px-4 pt-10 pb-16 md:px-6 md:pt-14">
+      <div className="mb-8 grid gap-6 md:mb-10 lg:grid-cols-[1.25fr_1fr] lg:items-end">
+        <h1 className="text-4xl [font-stretch:118%] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.02]">An edge is where brightness changes fast</h1>
+        <div>
+          <p className="max-w-[52ch] text-soft">EdgeLab runs Sobel, Prewitt and Canny side by side on your own images and measures how they differ in speed, density and accuracy.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-[#74d9f0]">Open the image studio<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/learn/edge-detection" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">Learn how it works</Link>
+          </div>
+        </div>
+      </div>
+
+      <Scanline />
+      <p className="mt-3 text-sm text-dim">Move over the photograph to scan another row.</p>
+
+      <section className="mt-16 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+        <h2 className="text-2xl sm:text-3xl">What edge detection does</h2>
+        <div className="max-w-[68ch] space-y-4 text-soft">
+          <p>Object outlines, shadows and changes of material all show up as sudden steps in brightness. An edge detector finds those steps and throws the rest away, turning a photograph into a line drawing a program can reason about.</p>
+          <p>A threshold decides how big a step has to be. Set it low and texture and noise appear as edges. Set it high and faint outlines vanish. The three methods here handle that trade-off differently.</p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="sr-only">The three algorithms</h2>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {CARDS.map(({ a, summary, tex, facts }) => (
+            <article key={a} className="flex flex-col rounded-lg border border-line bg-panel p-5">
+              <h3 className="flex items-center gap-2.5 text-xl"><AlgoMark a={a} />{ALGO_META[a].name}</h3>
+              <p className="mt-2 text-[15px] text-soft lg:min-h-12">{summary}</p>
+              <div className="my-5 grid min-h-28 place-items-center rounded-md bg-ground px-2"><Tex block>{tex}</Tex></div>
+              <dl className="space-y-1.5 text-sm">
+                {facts.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-dim">{k}</dt><dd className="text-right">{v}</dd></div>)}
+              </dl>
+              <Link to={`/learn/${a}`} className="mt-5 inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:underline">How {ALGO_META[a].name} works<ArrowRight size={15} aria-hidden="true" /></Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14 grid gap-x-10 gap-y-6 border-t border-line pt-10 md:grid-cols-3">
+        {[
+          ['/compare', 'Compare with numbers', 'Timing, edge counts and, if you supply a ground truth, precision, recall and F1.'],
+          ['/noise', 'Test against noise', 'Add Gaussian or salt and pepper noise and chart how each detector degrades.'],
+          ['/history', 'Return to a result', 'Every experiment you pause on is kept in this browser with its settings.'],
+        ].map(([to, t, d]) => (
+          <Link key={to} to={to!} className="group">
+            <h3 className="flex items-center gap-2 text-lg group-hover:text-accent">{t}<ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" /></h3>
+            <p className="mt-1 text-sm text-soft">{d}</p>
+          </Link>
+        ))}
+      </section>
+    </div>
+  )
+}
