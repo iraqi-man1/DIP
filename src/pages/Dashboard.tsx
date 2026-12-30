@@ -29,11 +29,11 @@ export function Dashboard() {
   usePageTitle('EdgeLab')
   return (
     <div className="mx-auto max-w-[1320px] px-4 pt-10 pb-16 md:px-6 md:pt-14">
-      <div className="mb-8 grid gap-6 md:mb-10 lg:grid-cols-[1.25fr_1fr] lg:items-end">
-        <h1 className="text-4xl [font-stretch:118%] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.02]">An edge is where brightness changes fast</h1>
-        <div>
-          <p className="max-w-[52ch] text-soft">EdgeLab runs Sobel, Prewitt and Canny side by side on your own images and measures how they differ in speed, density and accuracy.</p>
-          <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mb-8 md:mb-10">
+        <h1 className="text-[1.7rem] [font-stretch:100%] sm:text-5xl sm:[font-stretch:116%] lg:text-[3.6rem] lg:leading-[1.04]">An edge is where brightness changes fast</h1>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+          <p className="max-w-[58ch] text-soft">EdgeLab runs Sobel, Prewitt and Canny side by side on your own images and measures how they differ in speed, density and accuracy.</p>
+          <div className="flex flex-wrap gap-3">
             <Link to="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Open the image studio<ArrowRight size={17} aria-hidden="true" /></Link>
             <Link to="/learn/edge-detection" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">Learn how it works</Link>
           </div>
@@ -52,17 +52,24 @@ export function Dashboard() {
       </section>
 
       <section className="mt-14">
-        <h2 className="sr-only">The three algorithms</h2>
+        <h2 className="text-2xl sm:text-3xl">Same photograph, three answers</h2>
+        <p className="mt-2 mb-6 max-w-[62ch] text-soft">Look at the lines around the camera. Sobel and Prewitt draw them thick. Canny draws them one pixel wide.</p>
         <div className="grid gap-4 lg:grid-cols-3">
           {CARDS.map(({ a, summary, tex, facts }) => (
-            <article key={a} className="flex flex-col rounded-lg border border-line bg-panel p-5">
+            <article key={a} className="flex flex-col overflow-hidden rounded-lg border border-line bg-panel">
+              <div className="aspect-[3/2] overflow-hidden bg-black">
+                {/* Enlarged around the camera, unsmoothed, so that the width of each line can be seen. */}
+                <img src={`${import.meta.env.BASE_URL}results/camera_${a}.png`} width={512} height={512} loading="lazy" alt={`${ALGO_META[a].name} edge map of the photographer's head and camera`} className="size-full origin-[52%_32%] scale-[2] object-cover object-[50%_22%] [image-rendering:pixelated]" />
+              </div>
+              <div className="flex flex-1 flex-col p-5">
               <h3 className="flex items-center gap-2.5 text-xl"><AlgoMark a={a} />{ALGO_META[a].name}</h3>
               <p className="mt-2 text-[15px] text-soft lg:min-h-12">{summary}</p>
               <div className="my-5 grid min-h-28 place-items-center rounded-md bg-ground px-2"><Tex block>{tex}</Tex></div>
               <dl className="space-y-1.5 text-sm">
                 {facts.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-dim">{k}</dt><dd className="text-right">{v}</dd></div>)}
               </dl>
-              <Link to={`/learn/${a}`} className="mt-5 inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:underline">How {ALGO_META[a].name} works<ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link to={`/learn/${a}`} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-4 font-medium text-accent underline-offset-4 hover:underline">How {ALGO_META[a].name} works<ArrowRight size={15} aria-hidden="true" /></Link>
+              </div>
             </article>
           ))}
         </div>

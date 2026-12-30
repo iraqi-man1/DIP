@@ -70,6 +70,7 @@
     background: var(--color-panel); border: 3px solid var(--tint, var(--color-accent));
   }
   .range::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--color-panel); border: 3px solid var(--tint, var(--color-accent)); }
+  @media (pointer: coarse) { .range { height: 36px; } }
   .range:disabled { opacity: 0.4; }
   .prose-lab p { max-width: 68ch; color: var(--color-soft); }
   .prose-lab strong { color: var(--color-ink); font-weight: 600; }
