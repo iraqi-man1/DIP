@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { Link, Navigate, NavLink, useParams } from 'react-router-dom'
 import { usePageTitle } from '@/components/ui/controls'
@@ -36,8 +35,8 @@ export function Learn() {
         <Body />
         <div className="mt-12 border-t border-line pt-6">
           {next
-            ? <Link to={`/learn/${next.slug}`} className="inline-flex items-center gap-2 text-lg font-medium text-accent underline-offset-4 hover:underline">{next.title}<ArrowRight size={18} aria-hidden="true" /></Link>
-            : <Link to="/studio" className="inline-flex items-center gap-2 text-lg font-medium text-accent underline-offset-4 hover:underline">Try it in the studio<ArrowRight size={18} aria-hidden="true" /></Link>}
+            ? <Link to={`/learn/${next.slug}`} className="inline-flex items-center gap-2 text-lg font-medium text-accent underline-offset-4 hover:underline">Next: {next.title}</Link>
+            : <Link to="/studio" className="inline-flex items-center gap-2 text-lg font-medium text-accent underline-offset-4 hover:underline">Try it in the studio</Link>}
         </div>
       </article>
     </div>

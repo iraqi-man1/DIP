@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { AGREEMENT, agreement } from '@/lib/cv/agreement'
-import { headline } from '@/lib/summary'
+import { headline, sweepFinding } from '@/lib/summary'
 import type { Accuracy, Algorithm, DetectionResult } from '@/lib/types'
 
 it('agreement tolerates line width but reports edges only one detector found', () => {
@@ -34,4 +34,12 @@ it('headline treats close timings as a tie and never mentions F1 without ground 
 it('headline leads with F1 when it exists and reports ties', () => {
   expect(headline(set(result(2, 9, f1(0.922)), result(2, 9, f1(0.9221)), result(2, 9, f1(0.905)))).lead).toBe('Sobel and Prewitt share the highest F1, 0.922, with these settings.')
   expect(headline(set(result(2, 9, f1(0.3)), result(2, 9, f1(0.4)), result(4, 2, f1(0.93)))).lead).toBe('Canny has the highest F1, 0.930, with these settings.')
+})
+
+it('sweep finding names the level with the widest gap', () => {
+  const cell = (v: number) => ({ consistency: v, consistencySd: 0, density: 1, f1: null, precision: null, recall: null })
+  const pt = (level: number, s: number, p: number, c: number) => ({ level, psnr: null, cells: { sobel: cell(s), prewitt: cell(p), canny: cell(c) } })
+  const f = (pts: ReturnType<typeof pt>[]) => sweepFinding(pts, 'consistency', (v) => `σ = ${v}`)
+  expect(f([pt(0, 1, 1, 1), pt(20, 0.3, 0.4, 0.9), pt(60, 0.1, 0.1, 0.2)])).toBe('The detectors differ most at σ = 20. Agreement with the clean result is 0.90 for Canny, 0.40 for Prewitt and 0.30 for Sobel.')
+  expect(f([pt(0, 1, 1, 1)])).toMatch(/stays within 0.05/)
 })

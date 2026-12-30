@@ -22,7 +22,8 @@ function prepare(): Promise<void> {
 export function StageStrip({ algorithm }: { algorithm: Algorithm }) {
   const [data, setData] = useState<StagesResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [selected, setSelected] = useState(0)
+  // Opens on the result; earlier steps show how it came about.
+  const [chosen, setSelected] = useState<number | null>(null)
 
   useEffect(() => {
     let live = true
@@ -33,6 +34,7 @@ export function StageStrip({ algorithm }: { algorithm: Algorithm }) {
     return () => { live = false }
   }, [algorithm])
 
+  const selected = chosen ?? (data ? data.stages.length - 1 : 0)
   const images = useMemo(() => data?.stages.map((s) => grayToImageData(s.data, data.width, data.height)), [data])
   if (error) return <Notice kind="error">The demonstration could not run. {error}</Notice>
   if (!data || !images) return <div className="grid h-80 place-items-center rounded-lg border border-line bg-panel"><Spinner label="Running each step on a photograph" /></div>

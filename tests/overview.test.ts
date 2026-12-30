@@ -3,7 +3,9 @@ import { PNG } from 'pngjs'
 import { expect, it } from 'vitest'
 import { Engine } from '@/lib/cv/engine'
 import { DEFAULT_NOISE, DEFAULT_SETTINGS } from '@/lib/defaults'
-import { ALGORITHMS } from '@/lib/types'
+import { createTestChart } from '@/lib/image/testChart'
+import { EXAMPLE_F1, EXAMPLE_NOISE } from '@/lib/overviewFacts'
+import { ALGORITHMS, type NoiseSettings } from '@/lib/types'
 import { getCv } from './cv'
 
 // The overview shows stored results so that it need not load OpenCV. This keeps them honest:
@@ -26,4 +28,15 @@ it('the pictures on the overview are what the detectors produce with default set
     r.edges.forEach((v, i) => (different += stored.data[i * 4] === v ? 0 : 1))
     expect(different).toBe(0)
   }
+})
+
+it('the F1 example on the overview matches the detectors', async () => {
+  const chart = createTestChart()
+  const engine = new Engine(await getCv())
+  engine.setImage(chart)
+  engine.setGroundTruth(chart.mask)
+  const f1 = (noise: NoiseSettings) =>
+    engine.run({ algorithms: [...ALGORITHMS], settings: DEFAULT_SETTINGS, noise, tolerance: 1, repeats: 1 }).results.map((r) => r.accuracy!.f1.toFixed(2))
+  expect(ALGORITHMS.map((a) => EXAMPLE_F1[a].clean.toFixed(2))).toEqual(f1(DEFAULT_NOISE))
+  expect(ALGORITHMS.map((a) => EXAMPLE_F1[a].noisy.toFixed(2))).toEqual(f1(EXAMPLE_NOISE))
 })

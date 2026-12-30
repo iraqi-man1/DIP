@@ -111,18 +111,18 @@ export function CannyPage() {
         <p>Select a step to see its output, computed now in your browser.</p>
         <StageStrip algorithm="canny" />
       </Section>
-      <Section title="1. Gaussian smoothing">
+      <Section title="Gaussian smoothing">
         <p>The image is blurred to remove noise. A larger <Tex>{String.raw`\sigma`}</Tex> removes more, at the cost of fine detail.</p>
         <Formula tex={String.raw`G_\sigma(x,y)=\frac{1}{2\pi\sigma^2}\,e^{-\frac{x^2+y^2}{2\sigma^2}}`} />
       </Section>
-      <Section title="2. Gradient">
+      <Section title="Gradient">
         <p>Sobel kernels give the strength and direction at each pixel of the smoothed image. The L2 option uses the true length. L1 adds absolute values, which is cheaper and reads up to 41% higher on diagonals.</p>
         <Formula tex={String.raw`\text{L2: }\sqrt{G_x^2+G_y^2}\qquad\text{L1: }\lvert G_x\rvert+\lvert G_y\rvert`} />
       </Section>
-      <Section title="3. Non-maximum suppression">
+      <Section title="Non-maximum suppression">
         <p>Each pixel is compared with its two neighbours along the gradient direction. If either is stronger, the pixel is set to zero. Only the crest of each ridge survives, which is why Canny edges are one pixel wide.</p>
       </Section>
-      <Section title="4. Double threshold and hysteresis">
+      <Section title="Double threshold and hysteresis">
         <p>Two thresholds sort the survivors. Strong pixels are always kept. Weak pixels are kept only when a chain of neighbours links them to a strong one.</p>
         <Formula tex={String.raw`\text{pixel}=\begin{cases}\text{strong}&M>T_{high}\\\text{weak}&T_{low}<M\le T_{high}\\\text{discarded}&M\le T_{low}\end{cases}`}>Canny recommended an upper threshold two to three times the lower one.</Formula>
         <p>This lets a contour continue through a faint stretch without letting isolated noise in, which a single threshold cannot do.</p>

@@ -23,7 +23,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-3 focus:text-ground">Skip to content</a>
       <header className="sticky top-0 z-40 border-b border-line bg-ground">
-        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-8 px-4 md:px-6">
+        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-3 px-4 md:gap-8 md:px-6">
           <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold [font-stretch:115%]">
             <svg viewBox="0 0 32 20" className="h-5 w-8" aria-hidden="true">
               <path d="M2 16h9c4 0 4-12 8-12h11" fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" />
@@ -42,7 +42,7 @@ export function Shell({ children }: { children: ReactNode }) {
             onClick={() => { setTheme(next); setThemeState(next) }}>
             {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
           </button>
-          <button className="-ml-6 p-2 md:hidden" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+          <button className="p-2 md:hidden" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>

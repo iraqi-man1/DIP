@@ -55,13 +55,16 @@ export function SampleButtons() {
   const loadSample = useWorkspace((s) => s.loadSample)
   const current = useWorkspace((s) => s.image?.id)
   return (
-    <div className="flex flex-wrap gap-2">
-      {SAMPLES.map((s) => (
-        <button key={s.id} type="button" title={s.note} onClick={() => void loadSample(s.id)} aria-pressed={current === `sample:${s.id}`}
-          className={`rounded-md border px-2.5 py-1 text-sm transition-colors ${current === `sample:${s.id}` ? 'border-accent text-ink' : 'border-line text-soft hover:border-dim hover:text-ink'}`}>
-          {s.name}
-        </button>
-      ))}
+    <div className="grid grid-cols-4 gap-2">
+      {SAMPLES.map((s) => {
+        const on = current === `sample:${s.id}`
+        return (
+          <button key={s.id} type="button" title={s.note} onClick={() => void loadSample(s.id)} aria-pressed={on} className="group min-w-0 text-left">
+            <span className={`block aspect-square overflow-hidden rounded bg-black outline-offset-1 transition-colors ${on ? 'outline-2 outline-accent' : 'outline-1 outline-line group-hover:outline-dim'}`}><SampleThumb id={s.id} /></span>
+            <span className={`mt-1 block truncate text-xs ${on ? 'text-ink' : 'text-soft'}`}>{s.name}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }

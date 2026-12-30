@@ -2,8 +2,8 @@ import { Activity } from 'lucide-react'
 import { useState } from 'react'
 import { AlgorithmLines } from '@/components/charts/charts'
 import { ImageIntake } from '@/components/ImageIntake'
-import { NoiseControls } from '@/components/NoiseControls'
-import { AlgoMark, OneRow, ViewerToolbar } from '@/components/ResultPanes'
+import { NoiseControls, NoisePresets } from '@/components/NoiseControls'
+import { AlgoMark, SideBySide, ViewerToolbar } from '@/components/ResultPanes'
 import { Button, Notice, PageHead, Panel, Segmented } from '@/components/ui/controls'
 import { DataTable } from '@/components/ui/Table'
 import { ViewerProvider } from '@/components/viewer'
@@ -12,6 +12,7 @@ import { ALGO_META } from '@/lib/defaults'
 import { db, pct } from '@/lib/format'
 import type { ResultView } from '@/lib/image/render'
 import { ALGORITHMS, type SweepCell } from '@/lib/types'
+import { sweepFinding } from '@/lib/summary'
 import { sweepKey, useWorkspace } from '@/store/workspace'
 
 type Metric = 'consistency' | 'density' | 'f1' | 'precision' | 'recall'
@@ -28,14 +29,15 @@ export function Noise() {
       {!image ? <ImageIntake /> : (
         <div className="space-y-5">
           <div className="grid items-start gap-5 lg:grid-cols-[310px_minmax(0,1fr)]">
-            <Panel title="Noise on the input">
+            <Panel title="Noise on the input" className="order-2 lg:order-1">
+              <NoisePresets />
               <NoiseControls />
               {type !== 'none' && psnr !== null && <p className="mt-4 border-t border-line pt-3 text-sm text-soft">Signal quality (PSNR) <span className="float-right font-mono text-ink">{db(psnr)}</span></p>}
             </Panel>
             <ViewerProvider key={image.id}>
-              <div className="min-w-0">
+              <div className="order-1 min-w-0 lg:order-2">
                 <ViewerToolbar view={view} onView={setView} />
-                <OneRow view={view} />
+                <SideBySide view={view} />
               </div>
             </ViewerProvider>
           </div>
@@ -56,6 +58,7 @@ function SweepPanel() {
   const gaussian = sweep?.type === 'gaussian'
   const level = (v: number) => (gaussian ? String(v) : pct(v * 100, 0))
   const cell = (c: SweepCell) => (shown === 'density' ? pct(c.density) : shown === 'consistency' ? `${c.consistency.toFixed(3)} ± ${c.consistencySd.toFixed(3)}` : c[shown] === null ? 'undefined' : c[shown]!.toFixed(3))
+  const finding = sweep && sweepFinding(sweep.points, scored ? 'f1' : 'consistency', (v) => (gaussian ? `σ = ${v}` : `${pct(v * 100, 0)} corrupted pixels`))
   const names: Record<Metric, string> = { consistency: 'Agreement with own clean result (F1)', density: 'Edge density, % of pixels', f1: 'F1 against ground truth', precision: 'Precision against ground truth', recall: 'Recall against ground truth' }
   const options: { value: Metric; label: string }[] = [
     { value: 'consistency', label: 'Self-agreement' }, { value: 'density', label: 'Edge density' },
@@ -75,6 +78,7 @@ function SweepPanel() {
       ) : (
         <div className="space-y-5">
           {sweep.key !== sweepKey(s) && <Notice>Settings have changed since this sweep. Run it again to update.</Notice>}
+          {finding && <p className="max-w-[70ch] text-lg leading-snug font-medium">{finding}</p>}
           <Segmented hideLabel label="Measure" value={shown} onChange={setMetric} options={options} />
           <AlgorithmLines
             data={sweep.points.map((p) => ({ level: p.level, sobel: p.cells.sobel[shown], prewitt: p.cells.prewitt[shown], canny: p.cells.canny[shown] }))}

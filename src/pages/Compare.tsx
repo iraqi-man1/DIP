@@ -1,10 +1,12 @@
 import { FileSpreadsheet, FileText, Gauge } from 'lucide-react'
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { AccuracyBars, AlgorithmBars, AlgorithmLines } from '@/components/charts/charts'
 import { GroundTruthPanel } from '@/components/GroundTruthPanel'
 import { ImageIntake } from '@/components/ImageIntake'
-import { AlgoMark } from '@/components/ResultPanes'
+import { AlgoMark, useInputImage } from '@/components/ResultPanes'
 import { Button, Notice, PageHead, Panel, Spinner, useAction } from '@/components/ui/controls'
+import { PixelCanvas } from '@/components/viewer'
 import { DataTable } from '@/components/ui/Table'
 import { WorkspaceStatus } from '@/components/WorkspaceStatus'
 import { jaccard } from '@/lib/cv/metrics-pure'
@@ -12,6 +14,7 @@ import { ALGO_META } from '@/lib/defaults'
 import { describeNoise, describeSettings } from '@/lib/export/describe'
 import { downloadCsv } from '@/lib/export/download'
 import { downloadPdf } from '@/lib/export/pdf'
+import { resultToImageData } from '@/lib/image/render'
 import { int, ms, pct, score } from '@/lib/format'
 import { headline } from '@/lib/summary'
 import { type Algorithm, ALGORITHMS, type DetectionResult } from '@/lib/types'
@@ -111,13 +114,26 @@ function Overlap({ r }: { r: Full }) {
   )
 }
 
-/** The findings in words, before any table or chart. */
+/** The findings in words, with the pictures they describe. */
 function Headline({ r }: { r: Full }) {
   const { lead, rest } = headline(r)
+  const { image, base, data } = useInputImage()
+  const pictures = useMemo(() => (base ? ALGORITHMS.map((a) => ({ a, img: resultToImageData(r[a], 'edges', base) })) : []),
+    [base, r.sobel.edges, r.prewitt.edges, r.canny.edges]) // eslint-disable-line
+  if (!image || !data) return null
+  const box = { aspectRatio: `${image.width} / ${image.height}` }
   return (
-    <section aria-label="Summary" className="mb-6 max-w-[75ch]">
-      <p className="text-xl leading-snug font-medium sm:text-2xl">{lead}</p>
-      <p className="mt-2 text-soft">{rest.join(' ')}</p>
+    <section aria-label="Summary" className="mb-6 grid items-center gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div>
+        <p className="text-xl leading-snug font-medium sm:text-2xl">{lead}</p>
+        <p className="mt-2 max-w-[60ch] text-soft">{rest.join(' ')}</p>
+      </div>
+      <Link to="/studio" title="Open in the studio" className="grid grid-cols-4 gap-2 sm:gap-3">
+        <span><span className="block overflow-hidden rounded bg-black" style={box}><PixelCanvas image={data} label="Input image" /></span><span className="mt-1 block text-sm text-soft">Input</span></span>
+        {pictures.map(({ a, img }) => (
+          <span key={a} className="min-w-0"><span className="block overflow-hidden rounded bg-black" style={box}><PixelCanvas image={img} label={`${ALGO_META[a].name} edge map`} /></span><span className="mt-1 flex items-center gap-1.5 text-sm text-soft"><AlgoMark a={a} />{ALGO_META[a].name}</span></span>
+        ))}
+      </Link>
     </section>
   )
 }

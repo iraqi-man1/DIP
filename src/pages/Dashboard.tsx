@@ -1,11 +1,11 @@
-import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AlgoMark } from '@/components/ResultPanes'
 import { Scanline } from '@/components/Scanline'
 import { Tex } from '@/components/Tex'
 import { usePageTitle } from '@/components/ui/controls'
 import { ALGO_META } from '@/lib/defaults'
-import type { Algorithm } from '@/lib/types'
+import { EXAMPLE_F1, EXAMPLE_NOISE } from '@/lib/overviewFacts'
+import { type Algorithm, ALGORITHMS } from '@/lib/types'
 
 const CARDS: { a: Algorithm; summary: string; tex: string; facts: [string, string][] }[] = [
   {
@@ -34,14 +34,14 @@ export function Dashboard() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
           <p className="max-w-[58ch] text-soft">EdgeLab runs Sobel, Prewitt and Canny side by side on your own images and measures how they differ in speed, density and accuracy.</p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Open the image studio<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Open the image studio</Link>
             <Link to="/learn/edge-detection" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">Learn how it works</Link>
           </div>
         </div>
       </div>
 
       <Scanline />
-      <p className="mt-3 text-sm text-dim">Move over the photograph to scan another row.</p>
+      <p className="mt-3 text-sm text-dim">Move or drag over the photograph to scan another row.</p>
 
       <section className="mt-16 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
         <h2 className="text-2xl sm:text-3xl">What edge detection does</h2>
@@ -68,24 +68,39 @@ export function Dashboard() {
               <dl className="space-y-1.5 text-sm">
                 {facts.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-dim">{k}</dt><dd className="text-right">{v}</dd></div>)}
               </dl>
-              <Link to={`/learn/${a}`} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-4 font-medium text-accent underline-offset-4 hover:underline">How {ALGO_META[a].name} works<ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link to={`/learn/${a}`} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-4 font-medium text-accent underline-offset-4 hover:underline">How {ALGO_META[a].name} works</Link>
               </div>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="mt-14 grid gap-x-10 gap-y-6 border-t border-line pt-10 md:grid-cols-3">
-        {[
-          ['/compare', 'Compare with numbers', 'Timing, edge counts and, if you supply a ground truth, precision, recall and F1.'],
-          ['/noise', 'Test against noise', 'Add Gaussian or salt and pepper noise and chart how each detector degrades.'],
-          ['/history', 'Return to a result', 'Every experiment you pause on is kept in this browser with its settings.'],
-        ].map(([to, t, d]) => (
-          <Link key={to} to={to!} className="group">
-            <h3 className="flex items-center gap-2 text-lg group-hover:text-accent">{t}<ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" /></h3>
-            <p className="mt-1 text-sm text-soft">{d}</p>
-          </Link>
-        ))}
+      <section className="mt-16 grid gap-x-14 gap-y-8 border-t border-line pt-12 lg:grid-cols-[1fr_1.35fr] lg:items-center">
+        <div>
+          <h2 className="text-2xl sm:text-3xl">Add noise and they separate</h2>
+          <p className="mt-3 max-w-[56ch] text-soft">On a clean test chart all three find almost the same edges. With Gaussian noise of σ = {EXAMPLE_NOISE.sigma}, Canny keeps its score while Sobel and Prewitt mark much of the noise as edges.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/noise" className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Test your own image</Link>
+            <Link to="/compare" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">See all measurements</Link>
+          </div>
+        </div>
+        <figure>
+          <dl className="space-y-5">
+            {ALGORITHMS.map((a) => (
+              <div key={a}>
+                <dt className="mb-1.5 flex items-center gap-2 font-medium"><AlgoMark a={a} />{ALGO_META[a].name}</dt>
+                {(['clean', 'noisy'] as const).map((k) => (
+                  <dd key={k} className="grid grid-cols-[3.5rem_minmax(0,1fr)_2.75rem] items-center gap-3 py-0.5 text-sm">
+                    <span className="text-soft">{k === 'clean' ? 'Clean' : 'Noisy'}</span>
+                    <span className="h-3.5 bg-raised"><span className="block h-full rounded-r-xs" style={{ width: `${EXAMPLE_F1[a][k] * 100}%`, background: ALGO_META[a].color, opacity: k === 'clean' ? 0.5 : 1 }} /></span>
+                    <span className="text-right font-mono">{EXAMPLE_F1[a][k].toFixed(2)}</span>
+                  </dd>
+                ))}
+              </div>
+            ))}
+          </dl>
+          <figcaption className="mt-4 text-sm text-dim">F1 score from 0 to 1, against the exact edges of the built-in test chart, with default settings.</figcaption>
+        </figure>
       </section>
     </div>
   )
