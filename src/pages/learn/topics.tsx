@@ -1,30 +1,7 @@
-import type { ReactNode } from 'react'
 import { ConvolutionExplorer } from '@/components/ConvolutionExplorer'
 import { StageStrip } from '@/components/StageStrip'
 import { Tex } from '@/components/Tex'
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="mt-10 space-y-4"><h2 className="text-xl sm:text-2xl">{title}</h2>{children}</section>
-)
-const Lead = ({ children }: { children: ReactNode }) => <p className="mt-4 text-lg">{children}</p>
-const Formula = ({ tex, children }: { tex: string; children?: ReactNode }) => (
-  <figure className="rounded-lg border border-line bg-panel px-4 py-5">
-    <Tex block>{tex}</Tex>
-    {children && <figcaption className="mt-3 text-center text-sm text-dim">{children}</figcaption>}
-  </figure>
-)
-const ProsCons = ({ pros, cons }: { pros: string[]; cons: string[] }) => (
-  <div className="grid gap-4 sm:grid-cols-2">
-    {([['Advantages', pros, '+'], ['Disadvantages', cons, '−']] as const).map(([t, items, sign]) => (
-      <div key={t} className="rounded-lg border border-line bg-panel p-4">
-        <h3 className="text-base">{t}</h3>
-        <ul className="mt-3 space-y-2 text-[15px] text-soft">
-          {items.map((i) => <li key={i} className="flex gap-2.5"><span aria-hidden="true" className="font-mono text-accent">{sign}</span>{i}</li>)}
-        </ul>
-      </div>
-    ))}
-  </div>
-)
+import { Formula, Lead, ProsCons, Section } from './parts'
 
 export function EdgeDetection() {
   return (

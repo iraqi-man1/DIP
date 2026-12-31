@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { MAX_SIDE } from '../defaults'
 
 const MAX_BYTES = 30 * 1024 * 1024
@@ -23,29 +24,29 @@ export function sniffImageType(head: Uint8Array): 'png' | 'jpeg' | null {
 }
 
 export async function decodeImage(file: Blob, maxSide: number = MAX_SIDE): Promise<DecodedImage> {
-  if (file.size === 0) throw new Error('This file is empty.')
+  if (file.size === 0) throw new Error(t('This file is empty.'))
   if (file.size > MAX_BYTES) {
-    throw new Error(`This file is ${(file.size / 1048576).toFixed(0)} MB. The limit is ${MAX_BYTES / 1048576} MB.`)
+    throw new Error(t('This file is {size} MB. The limit is {max} MB.', { size: (file.size / 1048576).toFixed(0), max: MAX_BYTES / 1048576 }))
   }
   if (!sniffImageType(new Uint8Array(await file.slice(0, 16).arrayBuffer()))) {
-    throw new Error('This file is not a PNG or JPEG image. Convert it to one of those formats and try again.')
+    throw new Error(t('This file is not a PNG or JPEG image. Convert it to one of those formats and try again.'))
   }
   let bitmap: ImageBitmap
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new Error('This image could not be decoded. The file may be damaged.')
+    throw new Error(t('This image could not be decoded. The file may be damaged.'))
   }
   try {
     const { width: ow, height: oh } = bitmap
-    if (Math.min(ow, oh) < MIN_SIDE) throw new Error(`This image is ${ow}×${oh}. Each side must be at least ${MIN_SIDE} pixels.`)
-    if (ow * oh > MAX_PIXELS) throw new Error(`This image has ${Math.round((ow * oh) / 1e6)} megapixels. The limit is ${MAX_PIXELS / 1e6}.`)
+    if (Math.min(ow, oh) < MIN_SIDE) throw new Error(t('This image is {size}. Each side must be at least {min} pixels.', { size: `${ow}×${oh}`, min: MIN_SIDE }))
+    if (ow * oh > MAX_PIXELS) throw new Error(t('This image has {n} megapixels. The limit is {max}.', { n: Math.round((ow * oh) / 1e6), max: MAX_PIXELS / 1e6 }))
     const k = Math.min(1, maxSide / Math.max(ow, oh))
     const width = Math.max(MIN_SIDE, Math.round(ow * k))
     const height = Math.max(MIN_SIDE, Math.round(oh * k))
     const canvas = new OffscreenCanvas(width, height)
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    if (!ctx) throw new Error('This browser could not create a drawing surface.')
+    if (!ctx) throw new Error(t('This browser could not create a drawing surface.'))
     // Transparent areas are flattened onto white.
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, width, height)

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { WorkspaceState } from '@/store/workspace'
 import { ALGO_META } from '../defaults'
 import { db, int, ms, pct, score } from '../format'
@@ -17,7 +18,7 @@ const latin = (s: string) => s.replace(/[^\x20-\xff]/g, '?')
 /** Builds the A4 report. Contains only values measured in this session. */
 export async function buildPdf(s: WorkspaceState) {
   const { image } = s
-  if (!image || !ALGORITHMS.every((a) => s.results[a])) throw new Error('Results are still being computed.')
+  if (!image || !ALGORITHMS.every((a) => s.results[a])) throw new Error(t('Results are still being computed.'))
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   let y = M

@@ -34,7 +34,7 @@ export function AlgorithmBars({ title, unit, values, format, max }: {
   return (
     <figure>
       <figcaption className="text-sm font-medium">{title} <span className="font-normal text-dim">{unit}</span></figcaption>
-      <div className="h-[150px]">
+      <div dir="ltr" className="h-[150px]">
         <ResponsiveContainer>
           <BarChart data={data} layout="vertical" margin={{ top: 8, right: 64, bottom: 0, left: 0 }} barSize={20}>
             <XAxis type="number" domain={[0, max ?? 'auto']} hide />
@@ -54,7 +54,7 @@ export function AlgorithmBars({ title, unit, values, format, max }: {
 export function AccuracyBars({ rows }: { rows: { metric: string; values: Record<Algorithm, number | null> }[] }) {
   const data = rows.map((r) => ({ metric: r.metric, ...r.values }))
   return (
-    <div className="h-[280px] max-sm:[&_.recharts-label-list]:hidden">
+    <div dir="ltr" className="h-[280px] max-sm:[&_.recharts-label-list]:hidden">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 20, right: 8, bottom: 0, left: -16 }} barGap={2} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke={GRID} />
@@ -85,7 +85,7 @@ export function AlgorithmLines({ data, xKey, xLabel, yLabel, format, xFormat, yD
   return (
     <figure>
       <figcaption className="mb-1 text-sm text-soft">{yLabel}</figcaption>
-      <div className="h-[290px]">
+      <div dir="ltr" className="h-[290px]">
         <ResponsiveContainer>
           <LineChart data={data} margin={{ top: 10, right: 16, bottom: 22, left: -6 }}>
             <CartesianGrid vertical={false} stroke={GRID} />

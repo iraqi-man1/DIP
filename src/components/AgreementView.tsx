@@ -5,6 +5,7 @@ import { int, pct } from '@/lib/format'
 import { ALGORITHMS } from '@/lib/types'
 import { useWorkspace } from '@/store/workspace'
 import { Spinner } from './ui/controls'
+import { t } from '@/lib/i18n'
 import { PixelCanvas, ViewSurface } from './viewer'
 
 const COLORS: [number, number, number][] = [[0, 0, 0], ...ALGORITHMS.map((a) => ALGO_META[a].rgb), [120, 132, 145], [255, 255, 255]]
@@ -31,34 +32,34 @@ export function AgreementView({ maxHeight = '72vh' }: { maxHeight?: string }) {
     return { ...a, picture }
   }, [image, sobel, prewitt, canny])
   if (!image) return null
-  if (!model) return <div className="grid h-80 place-items-center"><Spinner label="Comparing edge maps" /></div>
+  if (!model) return <div className="grid h-80 place-items-center"><Spinner label={t('Comparing edge maps')} /></div>
 
   const rows = [
-    { c: AGREEMENT.all, label: 'Found by all three' },
-    { c: AGREEMENT.two, label: 'Found by two' },
-    ...ALGORITHMS.map((a) => ({ c: AGREEMENT[a], label: `Only ${ALGO_META[a].name}` })),
+    { c: AGREEMENT.all, label: t('Found by all three') },
+    { c: AGREEMENT.two, label: t('Found by two') },
+    ...ALGORITHMS.map((a) => ({ c: AGREEMENT[a], label: t('Only {name}', { name: ALGO_META[a].name }) })),
   ]
   return (
     <div className="grid overflow-hidden rounded-lg border border-line bg-panel xl:grid-cols-[minmax(0,1fr)_260px]">
       <div className="bg-black">
         <div className="mx-auto" style={{ maxWidth: `calc(${maxHeight} * ${image.width / image.height})` }}>
-          <ViewSurface width={image.width} height={image.height} label="Agreement map">
-            <PixelCanvas image={model.picture} label="Agreement map" />
+          <ViewSurface width={image.width} height={image.height} label={t('Agreement map')}>
+            <PixelCanvas image={model.picture} label={t('Agreement map')} />
           </ViewSurface>
         </div>
       </div>
       <div className="p-4">
-        <h2 className="text-base">Who found which edge</h2>
+        <h2 className="text-base">{t('Who found which edge')}</h2>
         <ul className="mt-3 space-y-2.5 text-sm">
           {rows.map(({ c, label }) => (
             <li key={c} className="flex items-center gap-2.5">
               <span aria-hidden="true" className="size-3.5 shrink-0 rounded-xs border border-dim" style={{ background: `rgb(${COLORS[c]!.join(' ')})` }} />
               <span className="flex-1">{label}</span>
-              <span className="font-mono text-[13px]" title={`${int(model.counts[c]!)} pixels`}>{model.total ? pct((100 * model.counts[c]!) / model.total, 1) : '–'}</span>
+              <span className="font-mono text-[13px]" title={t('{n} pixels', { n: int(model.counts[c]!) })}>{model.total ? pct((100 * model.counts[c]!) / model.total, 1) : '–'}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-dim">Share of the {int(model.total)} pixels marked by any detector. Edges one pixel apart count as the same edge.</p>
+        <p className="mt-4 text-sm text-dim">{t('Share of the {n} pixels marked by any detector. Edges one pixel apart count as the same edge.', { n: int(model.total) })}</p>
       </div>
     </div>
   )

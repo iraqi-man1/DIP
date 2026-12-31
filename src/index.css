@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/spline-sans-mono';
+@import '@fontsource-variable/alexandria';
+@import '@fontsource-variable/noto-sans-arabic';
 @import 'katex/dist/katex.min.css';
 
 @theme {
@@ -51,6 +53,11 @@
   html { scroll-behavior: smooth; scrollbar-color: var(--color-line) var(--color-ground); }
   body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; }
   h1, h2, h3 { font-stretch: 112%; font-weight: 620; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
+  /* Arabic: its own faces, no tracking (it breaks joined letters) and more line height for the marks. */
+  :root[lang='ar'] { --font-sans: 'Noto Sans Arabic Variable', 'Archivo Variable', system-ui, sans-serif; --font-mono: 'Spline Sans Mono Variable', 'Noto Sans Arabic Variable', ui-monospace, monospace; }
+  :root[lang='ar'] body { line-height: 1.75; }
+  :root[lang='ar'] :is(h1, h2, h3) { font-family: 'Alexandria Variable', 'Archivo Variable', sans-serif; letter-spacing: 0; line-height: 1.4; font-weight: 560; }
+  .katex { direction: ltr; unicode-bidi: isolate; }
   button, select, summary, input[type='range'], input[type='checkbox'] { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 3px; }
@@ -63,6 +70,7 @@
     height: 4px; border-radius: 2px;
     background: linear-gradient(to right, var(--tint, var(--color-accent)) var(--fill, 0%), var(--color-line) var(--fill, 0%));
   }
+  [dir='rtl'] .range:not([dir='ltr'] .range)::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--tint, var(--color-accent)) var(--fill, 0%), var(--color-line) var(--fill, 0%)); }
   .range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--color-line); }
   .range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--tint, var(--color-accent)); }
   .range::-webkit-slider-thumb {

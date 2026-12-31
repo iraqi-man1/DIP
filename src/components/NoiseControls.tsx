@@ -5,6 +5,7 @@ import { cropBase } from '@/lib/image/render'
 import type { NoiseSettings } from '@/lib/types'
 import { useWorkspace } from '@/store/workspace'
 import { Button, Segmented, Slider } from './ui/controls'
+import { t } from '@/lib/i18n'
 import { PixelCanvas } from './viewer'
 
 export function NoiseControls() {
@@ -12,14 +13,14 @@ export function NoiseControls() {
   const setNoise = useWorkspace((s) => s.setNoise)
   return (
     <div className="space-y-3.5">
-      <Segmented label="Noise type" value={noise.type} onChange={(type) => setNoise({ type })}
-        options={[{ value: 'none', label: 'None' }, { value: 'gaussian', label: 'Gaussian' }, { value: 'saltPepper', label: 'Salt and pepper' }]} />
-      {noise.type === 'gaussian' && <Slider label="Standard deviation" min={1} max={100} value={noise.sigma} onChange={(sigma) => setNoise({ sigma })} hint="Grey levels" />}
-      {noise.type === 'saltPepper' && <Slider label="Corrupted pixels" min={0.5} max={50} step={0.5} unit="%" value={Number((noise.density * 100).toFixed(1))} onChange={(v) => setNoise({ density: v / 100 })} hint="Half black, half white" />}
+      <Segmented label={t('Noise type')} value={noise.type} onChange={(type) => setNoise({ type })}
+        options={[{ value: 'none', label: t('None') }, { value: 'gaussian', label: t('Gaussian') }, { value: 'saltPepper', label: t('Salt and pepper') }]} />
+      {noise.type === 'gaussian' && <Slider label={t('Standard deviation')} min={1} max={100} value={noise.sigma} onChange={(sigma) => setNoise({ sigma })} hint={t('Grey levels')} />}
+      {noise.type === 'saltPepper' && <Slider label={t('Corrupted pixels')} min={0.5} max={50} step={0.5} unit="%" value={Number((noise.density * 100).toFixed(1))} onChange={(v) => setNoise({ density: v / 100 })} hint={t('Half black, half white')} />}
       {noise.type !== 'none' && (
         <div className="flex items-center justify-between text-sm text-soft">
-          <span>Pattern seed <span className="font-mono text-ink">{noise.seed}</span></span>
-          <Button variant="ghost" onClick={() => setNoise({ seed: noise.seed + 1 })}><Dices size={15} />New pattern</Button>
+          <span>{t('Pattern seed')}{' '}<span className="font-mono text-ink">{noise.seed}</span></span>
+          <Button variant="ghost" onClick={() => setNoise({ seed: noise.seed + 1 })}><Dices size={15} />{t('New pattern')}</Button>
         </div>
       )}
     </div>
@@ -56,14 +57,14 @@ export function NoisePresets() {
         {previews.filter((p) => p.patch.type === type).map((p) => {
           const on = noise.type === type && (type === 'gaussian' ? noise.sigma === p.patch.sigma : noise.density === p.patch.density)
           return (
-            <button key={p.label} type="button" aria-pressed={on} aria-label={`${title}, ${p.label}`} onClick={() => setNoise(p.patch)} className="group text-left">
+            <button key={p.label} type="button" aria-pressed={on} aria-label={`${title}, ${p.label}`} onClick={() => setNoise(p.patch)} className="group text-start">
               <span className={`block aspect-square overflow-hidden rounded bg-black outline-offset-1 ${on ? 'outline-2 outline-accent' : 'outline-1 outline-line group-hover:outline-dim'}`}><PixelCanvas image={p.img} label="" /></span>
-              <span className={`mt-1 block text-xs ${on ? 'text-ink' : 'text-soft'}`}>{p.label}</span>
+              <span dir="ltr" className={`mt-1 block text-xs rtl:text-right ${on ? 'text-ink' : 'text-soft'}`}>{p.label}</span>
             </button>
           )
         })}
       </div>
     </div>
   )
-  return <div className="mb-5 space-y-4 border-b border-line pb-5">{row('gaussian', 'Gaussian')}{row('saltPepper', 'Salt and pepper')}</div>
+  return <div className="mb-5 space-y-4 border-b border-line pb-5">{row('gaussian', t('Gaussian'))}{row('saltPepper', t('Salt and pepper'))}</div>
 }

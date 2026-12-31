@@ -25,6 +25,10 @@ npm run preview    # serve the production build
 | History | Past experiments, stored in the browser, with restore |
 | Learn | Theory, kernels, a worked convolution, and every pipeline stage computed live |
 
+## Languages
+
+The interface is available in English and Arabic, with a right-to-left layout for Arabic. It follows the browser language on the first visit, and the button in the header switches it. Interface text goes through `t()` in `src/lib/i18n.ts`, keyed by the English text, with translations in `src/lib/ar.ts`; tests fail if one is missing. The theory pages are `topics.tsx` and `topics.ar.tsx`. PDF and CSV exports are always in English.
+
 ## How results are calculated
 
 **Thresholds.** Sobel and Prewitt responses are divided by the sum of the kernel's positive weights (4, 48 or 640 for Sobel 3×3, 5×5, 7×7; 3 for Prewitt). An ideal step of height *h* then responds with *h*, so a threshold means the same for each. Canny thresholds are passed to `cv.Canny` unchanged, in raw 3×3 Sobel units, which are four times larger. Sobel has a threshold because edge counts need a binary map.
