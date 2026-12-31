@@ -59,4 +59,4 @@ tests/            Vitest suites that run the real OpenCV build
 
 ## Sample images
 
-Camera (Lav Varshney), Coffee (Rachel Michetti) and Cell (Paul Müller et al.) are CC0 images distributed with scikit-image. The test chart is generated in code, so its ground truth is exact.
+Camera (Lav Varshney), Coffee (Rachel Michetti) and Cell (Paul Müller et al.) are CC0 images distributed with scikit-image. Barn (Cem Sagisman) is CC0 from Wikimedia Commons. The edge maps and step pictures on the overview come from the detectors; after changing a detector or a default, render them again with `UPDATE_IMAGES=1 npm test`. The test chart is generated in code, so its ground truth is exact.

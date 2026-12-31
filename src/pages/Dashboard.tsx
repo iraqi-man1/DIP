@@ -1,11 +1,16 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Bands } from '@/components/Bands'
+import { ImageIntake } from '@/components/ImageIntake'
 import { AlgoMark } from '@/components/ResultPanes'
 import { Scanline } from '@/components/Scanline'
 import { Tex } from '@/components/Tex'
 import { usePageTitle } from '@/components/ui/controls'
+import { WorkspaceStatus } from '@/components/WorkspaceStatus'
 import { ALGO_META } from '@/lib/defaults'
 import { EXAMPLE_F1, EXAMPLE_NOISE } from '@/lib/overviewFacts'
 import { type Algorithm, ALGORITHMS } from '@/lib/types'
+import { useWorkspace } from '@/store/workspace'
 
 const CARDS: { a: Algorithm; summary: string; tex: string; facts: [string, string][] }[] = [
   {
@@ -25,41 +30,73 @@ const CARDS: { a: Algorithm; summary: string; tex: string; facts: [string, strin
   },
 ]
 
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
+const STEPS = [
+  { key: 'blur', title: 'Smooth', text: 'A Gaussian blur removes fine noise.' },
+  { key: 'gradient', title: 'Measure', text: 'The gradient shows how fast brightness changes.' },
+  { key: 'nms', title: 'Thin', text: 'Only the crest of each ridge stays.' },
+  { key: 'edges', title: 'Link', text: 'Weak edges stay only if they join a strong one.' },
+]
+
+const CHOICES: [string, Algorithm, string][] = [
+  ['You need gradient strength or direction for a later step', 'sobel', 'It gives both, quickly, at three kernel sizes.'],
+  ['Your images are clean and you want the simplest baseline', 'prewitt', 'Equal weights are easy to compute and to explain.'],
+  ['You need thin, connected outlines, or your images are noisy', 'canny', 'It smooths first and links edges, but has more settings to tune.'],
+]
+
+const TITLE = 'text-2xl sm:text-[2rem]'
+
+/** Opens the studio as soon as an image chosen on this page is ready. */
+function StartHere() {
+  const image = useWorkspace((s) => s.image)
+  const atStart = useRef(image)
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (image !== atStart.current) navigate('/studio')
+  }, [image, navigate])
+  return (
+    <>
+      <WorkspaceStatus />
+      <ImageIntake heading="Try it on your own image" />
+    </>
+  )
+}
+
 export function Dashboard() {
   usePageTitle('EdgeLab')
   return (
-    <div className="mx-auto max-w-[1320px] px-4 pt-10 pb-16 md:px-6 md:pt-14">
-      <div className="mb-8 md:mb-10">
-        <h1 className="text-[1.7rem] [font-stretch:100%] sm:text-5xl sm:[font-stretch:116%] lg:text-[3.6rem] lg:leading-[1.04]">An edge is where brightness changes fast</h1>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
-          <p className="max-w-[58ch] text-soft">EdgeLab runs Sobel, Prewitt and Canny side by side on your own images and measures how they differ in speed, density and accuracy.</p>
+    <div className="mx-auto max-w-[1328px] px-4 pt-8 pb-20 md:px-6 md:pt-10">
+      <header className="mb-4">
+        <h1 className="text-[1.75rem] [font-stretch:100%] sm:text-5xl sm:[font-stretch:114%] lg:text-[3.5rem] lg:leading-[1.04]">One photograph, three edge detectors</h1>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+          <p className="max-w-[60ch] text-soft">EdgeLab runs Sobel, Prewitt and Canny on your image in the browser and measures how they differ in speed, density and accuracy.</p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/studio" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Open the image studio</Link>
-            <Link to="/learn/edge-detection" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">Learn how it works</Link>
+            <Link to="/studio" className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Open the studio</Link>
+            <Link to="/learn/edge-detection" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">Learn the theory</Link>
           </div>
         </div>
-      </div>
+      </header>
+      <Bands />
 
-      <Scanline />
-      <p className="mt-3 text-sm text-dim">Move or drag over the photograph to scan another row.</p>
-
-      <section className="mt-16 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
-        <h2 className="text-2xl sm:text-3xl">What edge detection does</h2>
-        <div className="max-w-[68ch] space-y-4 text-soft">
-          <p>Object outlines, shadows and changes of material all show up as sudden steps in brightness. An edge detector finds those steps and throws the rest away, turning a photograph into a line drawing a program can reason about.</p>
-          <p>A threshold decides how big a step has to be. Set it low and texture and noise appear as edges. Set it high and faint outlines vanish. The three methods here handle that trade-off differently.</p>
+      <section className="mt-24">
+        <div className="mb-8 grid gap-x-14 gap-y-4 lg:grid-cols-[1fr_1.35fr]">
+          <h2 className={TITLE}>An edge is where brightness changes fast</h2>
+          <p className="max-w-[66ch] text-soft">Outlines, shadows and changes of material all show up as sudden steps in brightness. A threshold decides how big a step has to be. Set it low and texture appears as edges. Set it high and faint outlines vanish.</p>
         </div>
+        <Scanline />
+        <p className="mt-3 text-sm text-dim">Move or drag over the photograph to scan another row.</p>
       </section>
 
-      <section className="mt-14">
-        <h2 className="text-2xl sm:text-3xl">Same photograph, three answers</h2>
-        <p className="mt-2 mb-6 max-w-[62ch] text-soft">Look at the lines around the camera. Sobel and Prewitt draw them thick. Canny draws them one pixel wide.</p>
+      <section className="mt-24">
+        <h2 className={TITLE}>Look closer and the lines differ</h2>
+        <p className="mt-3 mb-7 max-w-[62ch] text-soft">This is the barn door, enlarged. Sobel and Prewitt draw thick, broken marks. Canny draws lines one pixel wide.</p>
         <div className="grid gap-4 lg:grid-cols-3">
           {CARDS.map(({ a, summary, tex, facts }) => (
             <article key={a} className="flex flex-col overflow-hidden rounded-lg border border-line bg-panel">
               <div className="aspect-[3/2] overflow-hidden bg-black">
-                {/* Enlarged around the camera, unsmoothed, so that the width of each line can be seen. */}
-                <img src={`${import.meta.env.BASE_URL}results/camera_${a}.png`} width={512} height={512} loading="lazy" alt={`${ALGO_META[a].name} edge map of the photographer's head and camera`} className="size-full origin-[52%_32%] scale-[2] object-cover object-[50%_22%] [image-rendering:pixelated]" />
+                {/* Enlarged and unsmoothed, so that the width of each line can be seen. */}
+                <img src={asset(`results/barn_${a}.png`)} width={1280} height={640} loading="lazy" alt={`Barn door in the ${ALGO_META[a].name} edge map, enlarged`} className="size-full origin-[47%_58%] scale-[3.4] object-cover object-[60%_50%] [image-rendering:pixelated]" />
               </div>
               <div className="flex flex-1 flex-col p-5">
               <h3 className="flex items-center gap-2.5 text-xl"><AlgoMark a={a} />{ALGO_META[a].name}</h3>
@@ -75,12 +112,28 @@ export function Dashboard() {
         </div>
       </section>
 
-      <section className="mt-16 grid gap-x-14 gap-y-8 border-t border-line pt-12 lg:grid-cols-[1fr_1.35fr] lg:items-center">
+      <section className="mt-24">
+        <h2 className={TITLE}>How Canny gets from grey to a thin line</h2>
+        <p className="mt-3 mb-7 max-w-[62ch] text-soft">Sobel and Prewitt stop after measuring the gradient and applying one threshold. Canny adds the steps on either side.</p>
+        <ol className="grid grid-cols-2 gap-x-3 gap-y-7 lg:grid-cols-4">
+          {STEPS.map((s) => (
+            <li key={s.key}>
+              <img src={asset(`results/step_${s.key}.png`)} width={320} height={320} loading="lazy" alt={`Barn after the step "${s.title}"`}
+                className={`aspect-square w-full rounded bg-black [image-rendering:pixelated] ${s.key === 'gradient' || s.key === 'nms' ? 'brightness-250' : ''}`} />
+              <h3 className="mt-3 text-lg">{s.title}</h3>
+              <p className="text-sm text-soft">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-5 text-sm text-dim">The two middle pictures are brightened for display. <Link to="/learn/canny" className="text-accent underline-offset-4 hover:underline">See every step in detail</Link></p>
+      </section>
+
+      <section className="mt-24 grid gap-x-14 gap-y-8 lg:grid-cols-[1fr_1.35fr] lg:items-center">
         <div>
-          <h2 className="text-2xl sm:text-3xl">Add noise and they separate</h2>
+          <h2 className={TITLE}>Add noise and they separate</h2>
           <p className="mt-3 max-w-[56ch] text-soft">On a clean test chart all three find almost the same edges. With Gaussian noise of σ = {EXAMPLE_NOISE.sigma}, Canny keeps its score while Sobel and Prewitt mark much of the noise as edges.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/noise" className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-ground transition-colors hover:bg-accent-strong">Test your own image</Link>
+            <Link to="/noise" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">Open the noise test</Link>
             <Link to="/compare" className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium transition-colors hover:border-dim">See all measurements</Link>
           </div>
         </div>
@@ -102,6 +155,39 @@ export function Dashboard() {
           <figcaption className="mt-4 text-sm text-dim">F1 score from 0 to 1, against the exact edges of the built-in test chart, with default settings.</figcaption>
         </figure>
       </section>
+
+      <section className="mt-24">
+        <h2 className={TITLE}>Which one should you use?</h2>
+        <dl className="mt-7 divide-y divide-line border-y border-line">
+          {CHOICES.map(([when, a, why]) => (
+            <div key={a} className="grid gap-x-10 gap-y-1 py-5 md:grid-cols-[1.5fr_9rem_1.5fr] md:items-baseline">
+              <dt className="text-lg">{when}</dt>
+              <dd className="flex items-center gap-2.5 text-lg font-semibold"><AlgoMark a={a} />{ALGO_META[a].name}</dd>
+              <dd className="text-soft">{why}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mt-24 grid gap-x-14 gap-y-8 lg:grid-cols-[1fr_1.35fr] lg:items-center">
+        <div>
+          <h2 className={TITLE}>Take the results with you</h2>
+          <p className="mt-3 max-w-[52ch] text-soft">Export a PDF report with your settings, pictures, measurements and method. You can also save the numbers as CSV, or every picture in one ZIP file.</p>
+          <p className="mt-3 max-w-[52ch] text-soft">Precision, recall and F1 are reported only when you supply a ground-truth edge map.</p>
+        </div>
+        <figure>
+          <div className="flex gap-3">
+            {[1, 2].map((n) => <img key={n} src={asset(`results/report_${n}.webp`)} width={760} height={1075} loading="lazy" alt={n === 1 ? 'Report page with the settings table and four pictures' : 'Report page with the measurements table and bar charts'} className="w-1/2 min-w-0 rounded border border-line bg-white" />)}
+          </div>
+          <figcaption className="mt-3 text-sm text-dim">Sample report for the built-in test chart with added noise.</figcaption>
+        </figure>
+      </section>
+
+      <section className="mt-24">
+        <StartHere />
+      </section>
+
+      <p className="mt-10 text-sm text-dim">Barn photograph by Cem Sagisman, <a href="https://commons.wikimedia.org/wiki/File:Lyngen_Alps,_Norway_(Unsplash).jpg" className="underline underline-offset-4 hover:text-ink">CC0, Wikimedia Commons</a>.</p>
     </div>
   )
 }
