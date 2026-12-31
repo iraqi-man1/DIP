@@ -67,6 +67,16 @@ Noise gain (white noise sd after normalised Gx): Sobel sqrt(12)/4 = 0.866, Prewi
 - barn 1280x640: density sobel 20.23, prewitt 19.60, canny 6.14, sobel_blur 6.33, prewitt_blur 6.25, canny_noblur 15.25; Sobel/Canny density ratio 3.3; agreement all 58.2, two 40.6, sobelOnly 0.8, prewittOnly 0.1, cannyOnly 0.3; self-agreement sobel 0.762, prewitt 0.782, canny 0.862, sobel_blur 0.962, prewitt_blur 0.963, canny_noblur 0.588
 - coffee 600x400: density sobel 11.97, prewitt 10.94, canny 3.95, sobel_blur 4.87, prewitt_blur 4.79, canny_noblur 11.83; Sobel/Canny density ratio 3.0; agreement all 52.1, two 41.3, sobelOnly 4.3, prewittOnly 0.1, cannyOnly 2.2; self-agreement sobel 0.620, prewitt 0.626, canny 0.849, sobel_blur 0.970, prewitt_blur 0.972, canny_noblur 0.496
 - cell 550x660: density sobel 0.20, prewitt 0.20, canny 0.13, sobel_blur 0.15, prewitt_blur 0.15, canny_noblur 0.13; Sobel/Canny density ratio 1.6; agreement all 72.9, two 10.0, sobelOnly 0.0, prewittOnly 0.0, cannyOnly 17.1; self-agreement sobel 0.019, prewitt 0.022, canny 0.800, sobel_blur 0.849, prewitt_blur 0.853, canny_noblur 0.008
+- astronaut 512x512: density sobel 15.35, prewitt 15.26, canny 6.00, sobel_blur 11.76, prewitt_blur 11.70, canny_noblur 9.82; Sobel/Canny density ratio 2.6; agreement all 75.1, two 22.7, sobelOnly 0.4, prewittOnly 0.0, cannyOnly 1.8; self-agreement sobel 0.699, prewitt 0.727, canny 0.916, sobel_blur 0.984, prewitt_blur 0.984, canny_noblur 0.477
+
+## Astronaut 512x512 (edge pixels % per region, boxes x0 y0 x1 y1; self-agreement by Gaussian sigma, 10 patterns)
+- wall [300, 10, 370, 160]: sobel 0.60, prewitt 0.60, canny 0.17, sobel_blur 0.81, prewitt_blur 0.81, canny_noblur 0.18
+- hair [170, 25, 290, 85]: sobel 27.56, prewitt 26.33, canny 9.51, sobel_blur 9.08, prewitt_blur 8.99, canny_noblur 29.57
+- suit [60, 270, 130, 420]: sobel 8.11, prewitt 7.92, canny 3.28, sobel_blur 3.79, prewitt_blur 3.75, canny_noblur 9.11
+- sigma 5: sobel 0.988 +- 0.000 (15.7% marked), prewitt 0.989 +- 0.000 (15.6% marked), canny 0.978 +- 0.004 (6.0% marked), sobel_blur 0.998 +- 0.000 (11.8% marked), prewitt_blur 0.998 +- 0.000 (11.7% marked), canny_noblur 0.915 +- 0.002 (11.0% marked)
+- sigma 10: sobel 0.951 +- 0.001 (17.3% marked), prewitt 0.958 +- 0.001 (16.9% marked), canny 0.958 +- 0.005 (6.1% marked), sobel_blur 0.994 +- 0.001 (11.7% marked), prewitt_blur 0.995 +- 0.000 (11.7% marked), canny_noblur 0.739 +- 0.004 (16.6% marked)
+- sigma 20: sobel 0.699 +- 0.002 (31.8% marked), prewitt 0.727 +- 0.002 (29.4% marked), canny 0.916 +- 0.004 (6.4% marked), sobel_blur 0.984 +- 0.001 (11.8% marked), prewitt_blur 0.984 +- 0.001 (11.7% marked), canny_noblur 0.477 +- 0.002 (32.3% marked)
+- sigma 40: sobel 0.481 +- 0.001 (63.0% marked), prewitt 0.488 +- 0.001 (60.2% marked), canny 0.734 +- 0.006 (9.2% marked), sobel_blur 0.943 +- 0.002 (12.2% marked), prewitt_blur 0.946 +- 0.002 (12.1% marked), canny_noblur 0.427 +- 0.001 (37.1% marked)
 
 ## Time, ms, median +- sd
 - 128x128 (0.02 MP): sobel 0.27 +- 0.06, prewitt 0.28 +- 0.05, canny 0.30 +- 0.20; Canny/Sobel 1.13

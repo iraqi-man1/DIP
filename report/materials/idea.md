@@ -7,4 +7,4 @@ Method: detectors and metrics are the site's code, unchanged. Thresholds share o
 Added for this report: smoothing removed from Canny and added to Sobel and Prewitt; a threshold sweep with separate tuning and test noise patterns; recall per shape.
 
 Chart: a square, a ring and a triangle, bars 12, 8, 6, 4, 3 and 2 px wide, a slanted slab, discs 48, 24, 12 and 6 grey levels above the background.
-Photographs: Camera, Coffee, Cell (scikit-image, CC0), Barn (Wikimedia Commons, CC0).
+Photographs: Camera, Coffee, Cell (scikit-image, CC0), Barn (Wikimedia Commons, CC0), and Astronaut, a 512 x 512 NASA portrait of Eileen Collins (scikit-image, public domain; `images/astronaut.png`).

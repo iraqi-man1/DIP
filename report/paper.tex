@@ -103,20 +103,27 @@ For photographs, which have no reference here, we report the share of pixels mar
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/chart_maps.pdf}
-\caption{Edge maps of the test chart at the default thresholds, printed as black edges on white. Top: no noise. Bottom: Gaussian noise, $\sigma=20$. Removing the smoothing makes Canny fail, and adding it makes Sobel usable.}
-\label{fig:maps}
+\includegraphics[width=\textwidth]{figures/astronaut_maps.pdf}
+\caption{Astronaut at the default thresholds, black edges on white. Top: original. Bottom: Gaussian noise, $\sigma=20$. Noise covers the Sobel and Prewitt maps with false edges, while Canny keeps the main contours. Adding smoothing to Sobel protects it, and removing smoothing makes Canny fail.}
+\label{fig:astronaut}
 \end{figure*}
 
 \section{Experimental Setup}
 \label{sec:setup}
-\textbf{Chart.} The test image is generated in code at $512\times384$ px (first column of \cref{fig:maps}). It holds a square, a ring and a triangle, bars 12, 8, 6, 4, 3 and 2~px wide, a slanted slab, and four discs that are 48, 24, 12 and 6 grey levels brighter than the background. The background is a slow ramp from 96 to 128, which has a gradient but no edge. The reference has 4798 pixels.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/chart.pdf}
+\caption{The generated test chart (left) and its exact edges (right), from which every F1 against ground truth is computed.}
+\label{fig:chart}
+\end{figure}
+
+\textbf{Chart.} The test image is generated in code at $512\times384$ px (\cref{fig:chart}). It holds a square, a ring and a triangle, bars 12, 8, 6, 4, 3 and 2~px wide, a slanted slab, and four discs that are 48, 24, 12 and 6 grey levels brighter than the background. The background is a slow ramp from 96 to 128, which has a gradient but no edge. The reference has 4798 pixels.
 
 \textbf{Noise.} Gaussian noise has $\sigma\in\{0,5,10,20,30,40,60\}$ grey levels, and salt-and-pepper noise corrupts 0, 1, 2, 5, 10, 20 or 30\% of the pixels. Each non-zero level is repeated with 20 seeded patterns, and all detectors see the same patterns. We report the mean and standard deviation.
 
 \textbf{Threshold tuning.} To test whether a ranking is an effect of $T=30$, we vary $T$ over 70 values from 2 to 300 grey levels. For Canny, $T_h=T$ and the default ratio $T_l/T_h=50/120$ is kept. The value $T^*$ with the highest mean F1 on 10 noise patterns is then scored on 10 other patterns.
 
-\textbf{Photographs.} We use Camera, Coffee and Cell from scikit-image~\cite{VanDerWalt2014ScikitImage} and Barn from Wikimedia Commons, all in the public domain (CC0).
+\textbf{Photographs.} We use Camera, Coffee and Cell from scikit-image~\cite{VanDerWalt2014ScikitImage} and Barn from Wikimedia Commons, all in the public domain (CC0). We add Astronaut, a $512\times512$ public-domain NASA portrait of Eileen Collins, also distributed with scikit-image.
 
 \textbf{Implementation.} All detectors and metrics are EdgeLab's own code, built on OpenCV.js 4.12, a WebAssembly build of OpenCV~\cite{Taheri2018OpenCVjs}. The experiments call that code from scripts in Node.js~22 on a 4-core Intel Xeon virtual machine at 2.10~GHz. The three F1 values that the site displays for the clean chart and for $\sigma=20$ are reproduced to the two decimals shown there.
 
@@ -160,7 +167,7 @@ Canny loses recall on low contrast. Of the four discs, Sobel and Prewitt find on
 
 The dashed curves change the interpretation. Without smoothing, Canny drops to 0.140 at $\sigma=20$, below Sobel and Prewitt. The likely cause is hysteresis: the lower threshold of 12.5 lets chains of weak noise pixels join the map, which has 34.5\% of its pixels marked against 25.3\% for Sobel. With smoothing, Sobel and Prewitt barely react up to $\sigma=30$ (0.815 and 0.814), and from $\sigma=40$ they score above the default Canny (0.802 and 0.803 against 0.660). At a fixed threshold, robustness to noise follows the smoothing step, whichever detector it is attached to.
 
-Two smaller effects are visible. Canny's F1 rises slightly from 0.905 on the clean chart to 0.930 at $\sigma=20$, because noise lifts parts of the 48-level disc over the threshold (\cref{fig:maps}); this is a property of a fixed threshold and not a benefit of noise. Prewitt is a little better than Sobel under Gaussian noise. For white noise of standard deviation $\sigma$, the masks in \cref{eq:masks} give a derivative with standard deviation $\sqrt{12}/4\,\sigma=0.866\sigma$ for Sobel and $\sqrt{6}/3\,\sigma=0.816\sigma$ for Prewitt, whose equal weights average more evenly.
+Two smaller effects are visible. Canny's F1 rises slightly from 0.905 on the clean chart to 0.930 at $\sigma=20$, because noise lifts parts of the 48-level disc over the threshold; this is a property of a fixed threshold and not a benefit of noise. Prewitt is a little better than Sobel under Gaussian noise. For white noise of standard deviation $\sigma$, the masks in \cref{eq:masks} give a derivative with standard deviation $\sqrt{12}/4\,\sigma=0.866\sigma$ for Sobel and $\sqrt{6}/3\,\sigma=0.816\sigma$ for Prewitt, whose equal weights average more evenly.
 
 A larger Sobel mask also smooths. At $\sigma=20$, F1 rises from 0.316 ($3\times3$) to 0.733 ($5\times5$) and 0.808 ($7\times7$), while the clean score falls from 0.922 to 0.847 and 0.821.
 
@@ -199,7 +206,9 @@ On the clean chart smoothing brings Sobel no benefit. Its tuned F1 is 0.830 with
 \input{tables/timing}
 \end{table}
 
-The photographs agree with the chart where the two can be compared (\cref{tab:photos,fig:photo}). Sobel marks 1.6 to 3.8 times as many pixels as Canny. Between 52.1\% and 72.9\% of the marked pixels are found by all three detectors, so they mostly differ in line width and texture and not in the main contours. Of the three default detectors, Canny is the most stable under noise in all four images. Sobel + smoothing scores higher still (0.849 to 0.991), as on the chart at a fixed threshold, helped by thick lines that overlap easily within the tolerance. The gap is widest for Cell, a microscope image with few and soft edges, where the noise adds far more pixels than the 0.20\% that Sobel marks in the clean image.
+The photographs agree with the chart where the two can be compared (\cref{tab:photos,fig:photo}). Sobel marks 1.6 to 3.8 times as many pixels as Canny. Between 52.1\% and 75.1\% of the marked pixels are found by all three detectors, so they mostly differ in line width and texture and not in the main contours. Of the three default detectors, Canny is the most stable under noise in all five images. Sobel + smoothing scores higher still (0.849 to 0.991), as on the chart at a fixed threshold, helped by thick lines that overlap easily within the tolerance. The gap is widest for Cell, a microscope image with few and soft edges, where the noise adds far more pixels than the 0.20\% that Sobel marks in the clean image.
+
+Astronaut shows the effect on an ordinary portrait (\cref{fig:astronaut}). Without noise all three detectors outline the person, the flag, the helmet and the shuttle model. They differ most on fine texture: in a patch of the hair Sobel marks 27.6\% of the pixels, Prewitt 26.3\% and Canny 9.5\%. At $\sigma=10$ all three are equally stable, with a self-agreement of 0.951, 0.958 and 0.958. At $\sigma=20$ Sobel marks 31.8\% of the image instead of 15.4\% and falls to 0.699, while Canny keeps 0.916. Canny without smoothing falls to 0.477, as on the chart. At $\sigma=40$ Canny drops to 0.734, against 0.943 for Sobel + smoothing.
 
 \subsection{Processing Time}
 \Cref{tab:timing} shows a smaller cost for Canny than the 1.6 to 4 times reported elsewhere~\cite{Diana2026ComparisonSobel,Ahmed2026ImageEdge}. Up to one megapixel Canny takes 1--13\% longer than Sobel, which is within one standard deviation at every size except $256\times256$. At four megapixels it takes 26\% longer, with a large spread. A likely reason, which we did not profile, is the implementation: our Sobel and Prewitt paths compute a floating-point gradient, a square root and a conversion in separate library calls, whereas Canny is a single optimised function. The result describes this build and not the algorithms in general, and it warns against carrying speed rankings from one library to another.

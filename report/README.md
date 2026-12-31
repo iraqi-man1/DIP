@@ -5,6 +5,7 @@
 | Path | Holds |
 | --- | --- |
 | `experiments/` | Scripts that run EdgeLab's own detectors and metrics |
+| `images/` | Astronaut: NASA portrait of Eileen Collins, public domain, from scikit-image v0.22.0 |
 | `results/` | Their raw output |
 | `scripts/build.py` | Turns the results into figures, tables, the log and the bibliography |
 | `materials/` | Idea and experimental log |

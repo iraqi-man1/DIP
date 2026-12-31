@@ -80,9 +80,9 @@ export function aggregate(rows: Score[]) {
   return { n: rows.length, f1: ms('f1'), p: ms('p'), r: ms('r'), density: ms('density') }
 }
 
-export const PHOTOS = ['camera', 'barn', 'coffee', 'cell'] as const
+export const PHOTOS = ['camera', 'barn', 'coffee', 'cell', 'astronaut'] as const
 export function loadPhoto(id: string) {
-  const f = `${SITE}/public/samples/${id}.${id === 'barn' ? 'jpg' : 'png'}`
+  const f = id === 'astronaut' ? `${SITE}/report/images/astronaut.png` : `${SITE}/public/samples/${id}.${id === 'barn' ? 'jpg' : 'png'}`
   const d = id === 'barn' ? jpeg.decode(readFileSync(f), { useTArray: true }) : PNG.sync.read(readFileSync(f))
   return { width: d.width, height: d.height, rgba: new Uint8ClampedArray(d.data) }
 }

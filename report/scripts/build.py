@@ -19,6 +19,7 @@ plt.rcParams.update({'font.family': 'serif', 'font.serif': ['STIXGeneral'], 'mat
                      'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#e3e3e3',
                      'grid.linewidth': .5, 'axes.axisbelow': True, 'pdf.fonttype': 42})
 g, sp, clean, photos, kern, tim = (L(n) for n in ('noise_gaussian', 'noise_saltPepper', 'clean', 'photos', 'sobel_kernel', 'timing'))
+port = L('astronaut')
 thr = {n: L('threshold_' + n) for n in ('clean', 'gaussian20', 'gaussian40', 'salt5')}
 
 def line(ax, v, x, y, sd=None, every=None):
@@ -52,23 +53,29 @@ fig.legend([x[0] for x in h], l, loc='upper center', ncol=2, frameon=False, font
 fig.tight_layout(rect=(0, 0, 1, .91)); fig.savefig('figures/threshold_curves.pdf'); plt.close()
 
 # Edge maps, printed as black edges on white
-def show(ax, f, inv, title=None):
-    a = np.array(Image.open(f'results/maps/{f}.png').convert('L'))
+def show(ax, f, inv, title=None, crop=None):
+    a = Image.open(f'results/maps/{f}.png').convert('L')
+    a = np.array(a.crop(crop) if crop else a)
     ax.imshow(255 - a if inv else a, cmap='gray', vmin=0, vmax=255, interpolation='antialiased'); ax.grid(False)
     ax.set_xticks([]); ax.set_yticks([])
     for s in ax.spines.values(): s.set(visible=True, color='#999', lw=.4)
     if title: ax.set_title(title, fontsize=8, pad=2.5)
 order = ['sobel', 'prewitt', 'canny', 'sobel_blur', 'canny_noblur']
-fig, axs = plt.subplots(2, 6, figsize=(7.1, 1.95))
-for r, lev in enumerate((0, 20)):
-    show(axs[r, 0], f'chart_gaussian_{lev}', False, 'Input' if r == 0 else None)
-    axs[r, 0].set_ylabel('Clean' if r == 0 else 'σ = 20', fontsize=8)
-    for c, v in enumerate(order, 1): show(axs[r, c], f'chart_gaussian_{lev}_{v}', True, NAME[v] if r == 0 else None)
-fig.tight_layout(pad=.2, w_pad=.3, h_pad=.3); fig.savefig('figures/chart_maps.pdf', dpi=400); plt.close()
+fig, axs = plt.subplots(1, 2, figsize=(3.45, 1.5))
+show(axs[0], 'chart_gaussian_0', False, 'Test chart'); show(axs[1], 'truth', True, 'Exact edges')
+fig.tight_layout(pad=.2, w_pad=.4); fig.savefig('figures/chart.pdf', dpi=400, bbox_inches='tight', pad_inches=.03); plt.close()
 fig, axs = plt.subplots(2, 2, figsize=(3.45, 2.0))
 for ax, (f, t) in zip(axs.flat, (('barn_gray', 'Input (Barn)'), ('barn_sobel', 'Sobel'), ('barn_prewitt', 'Prewitt'), ('barn_canny', 'Canny'))):
     show(ax, f, 'gray' not in f, t)
 fig.tight_layout(pad=.2, w_pad=.4, h_pad=.5); fig.savefig('figures/photo_maps.pdf', dpi=400); plt.close()
+
+# Astronaut: all six variants
+fig, axs = plt.subplots(2, 6, figsize=(7.1, 2.35))
+for r, (pre, lab) in enumerate((('astronaut_', 'Clean'), ('astronaut_noisy_', 'σ = 20'))):
+    for c, v in enumerate(['gray'] + order):
+        show(axs[r, c], pre + v, v != 'gray', ('Input' if v == 'gray' else NAME[v]) if r == 0 else None)
+    axs[r, 0].set_ylabel(lab, fontsize=8)
+fig.tight_layout(pad=.2, w_pad=.3, h_pad=.3); fig.savefig('figures/astronaut_maps.pdf', dpi=600); plt.close()
 
 # Tables
 def bold(vals, texts, best=max):
@@ -130,6 +137,9 @@ o += ['', '## Recall per shape, clean, 1 px'] + [f"- {k} ({r['pixels']} px): " +
 o += ['', '## Sobel aperture'] + [f"- {r['k']}x{r['k']}: clean F1 {r['clean']['f1']['mean']:.3f} (P {r['clean']['p']['mean']:.3f}, R {r['clean']['r']['mean']:.3f}); sigma 20 F1 {r['sigma20']['f1']['mean']:.3f} +- {r['sigma20']['f1']['sd']:.3f}" for r in kern]
 o += ['', '## Photographs (self-agreement: F1 with own clean output, sigma 20, 10 patterns)']
 for p in photos: o += [f"- {p['id']} {p['width']}x{p['height']}: density " + ', '.join(f'{v} {x:.2f}' for v, x in p['density'].items()) + f"; Sobel/Canny density ratio {p['density']['sobel']/p['density']['canny']:.1f}; agreement " + ', '.join(f'{k} {x:.1f}' for k, x in p['agreement'].items()) + '; self-agreement ' + ', '.join(f"{v} {x['f1']['mean']:.3f}" for v, x in p['stability'].items())]
+o += ['', '## Astronaut 512x512 (edge pixels % per region, boxes x0 y0 x1 y1; self-agreement by Gaussian sigma, 10 patterns)']
+o += [f"- {k} {port['boxes'][k]}: " + ', '.join(f'{v} {x:.2f}' for v, x in r.items()) for k, r in port['regions'].items()]
+o += [f"- sigma {r['level']}: " + ', '.join(f"{v} {r[v]['f1']['mean']:.3f} +- {r[v]['f1']['sd']:.3f} ({r[v]['density']['mean']:.1f}% marked)" for v in V) for r in port['noise']]
 o += ['', '## Time, ms, median +- sd'] + [f"- {p['width']}x{p['height']} ({p['megapixels']:.2f} MP): " + ', '.join(f"{a} {t['median']:.2f} +- {t['sd']:.2f}" for a, t in p['timings'].items()) + f"; Canny/Sobel {p['timings']['canny']['median']/p['timings']['sobel']['median']:.2f}" for p in tim['points']]
 Path('materials/experimental_log.md').write_text('\n'.join(o) + '\n')
 
