@@ -1,0 +1,44 @@
+{
+  "name": "edgelab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Interactive comparison of the Sobel, Prewitt and Canny edge detectors, computed in the browser with OpenCV.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "@fontsource-variable/spline-sans-mono": "^6.0.2",
+    "@techstark/opencv-js": "^4.12.0-release.1",
+    "fflate": "^0.8.4",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "katex": "^0.19.6",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

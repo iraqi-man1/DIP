@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1622" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Compare the Sobel, Prewitt and Canny edge detectors on your own images, with measured timing, edge statistics and accuracy against ground truth." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      try { if (localStorage.getItem('edgelab.theme') === 'light') document.documentElement.dataset.theme = 'light' } catch {}
+    </script>
+    <title>EdgeLab</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
