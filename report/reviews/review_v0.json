@@ -1,0 +1,32 @@
+{
+ "Summary": "Controlled comparison of Sobel, Prewitt and Canny on one threshold scale with an ablation of the smoothing step, on a synthetic chart with exact edges and four photographs.",
+ "Strengths": [
+  "Smoothing is separated from non-maximum suppression and hysteresis",
+  "Thresholds are tuned and scored on different noise patterns",
+  "Unfavourable results are reported"
+ ],
+ "Weaknesses": [
+  "One synthetic chart; no annotated natural images",
+  "One smoothing scale and one ratio of Canny thresholds",
+  "No median filter for impulse noise",
+  "Timing on a shared virtual machine, not in a browser",
+  "Related work judged from abstracts"
+ ],
+ "Questions": [
+  "Does the ranking hold on BSDS500?",
+  "Which detector leads at 0 px among all variants?"
+ ],
+ "Limitations": [
+  "Stated in the Discussion"
+ ],
+ "Originality": 2,
+ "Quality": 3,
+ "Clarity": 3,
+ "Significance": 2,
+ "Soundness": 3,
+ "Presentation": 3,
+ "Contribution": 2,
+ "Overall": 5,
+ "Confidence": 4,
+ "Decision": "Suitable as a course report; a journal would ask for annotated natural images"
+}

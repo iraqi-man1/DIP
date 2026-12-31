@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{1 px tolerance} & 0 px & 2 px & Edge \\
+\cmidrule(lr){2-4}
+Detector & P & R & F1 & F1 & F1 & px (\%) \\
+\midrule
+Sobel & 0.979 & \textbf{0.871} & \textbf{0.922} & 0.631 & \textbf{0.931} & 4.29 \\
+Prewitt & 0.980 & \textbf{0.871} & \textbf{0.922} & 0.622 & \textbf{0.931} & 4.39 \\
+Canny & \textbf{1.000} & 0.827 & 0.905 & 0.738 & 0.906 & 1.96 \\
+\midrule
+Sobel + smoothing & 0.806 & 0.826 & 0.816 & 0.458 & 0.904 & 6.03 \\
+Prewitt + smoothing & 0.805 & 0.826 & 0.815 & 0.458 & 0.904 & 6.03 \\
+Canny, no smoothing & \textbf{1.000} & 0.842 & 0.914 & \textbf{0.826} & \textbf{0.931} & 1.94 \\
+\bottomrule
+\end{tabular}
