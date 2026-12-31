@@ -27,19 +27,22 @@ def line(ax, v, x, y, sd=None, every=None):
     ax.errorbar(x, y, yerr=sd, color=COL[base(v)], marker=m, ls=ls, lw=1.3, ms=4, markevery=every, capsize=1.5,
                 elinewidth=.7, mfc='white' if hollow else COL[base(v)], label=NAME[v])
 
-# Noise curves
-fig, axs = plt.subplots(1, 2, figsize=(7.1, 2.55), sharey=True)
-for ax, d, k, lab in ((axs[0], g, 1, 'Gaussian noise, σ (grey levels)'), (axs[1], sp, 100, 'Salt-and-pepper noise (% of pixels)')):
-    for v in V:
-        line(ax, v, [r['level'] * k for r in d], [r[v]['f1']['mean'] for r in d], [r[v]['f1']['sd'] for r in d])
-    ax.set(xlabel=lab, ylim=(0, 1.02))
-axs[0].set_ylabel('F1 (1 px tolerance)')
-h, l = axs[0].get_legend_handles_labels()
+# Noise curves: the photograph (against own clean map) and the chart (against ground truth)
+ag, asp = L('astronaut_gaussian'), L('astronaut_saltPepper')
+fig, axs = plt.subplots(2, 2, figsize=(7.1, 3.0), sharey=True, sharex='col')
+for row, (dg, ds, ylab) in zip(axs, ((ag, asp, 'Astronaut:\nself-agreement'), (g, sp, 'Chart: F1'))):
+    for ax, d, k in ((row[0], dg, 1), (row[1], ds, 100)):
+        for v in V:
+            line(ax, v, [r['level'] * k for r in d], [r[v]['f1']['mean'] for r in d], [r[v]['f1']['sd'] for r in d])
+        ax.set(ylim=(0, 1.04))
+    row[0].set_ylabel(ylab)
+axs[1, 0].set_xlabel('Gaussian noise, σ (grey levels)'); axs[1, 1].set_xlabel('Salt-and-pepper noise (% of pixels)')
+h, l = axs[0, 0].get_legend_handles_labels()
 fig.legend([x[0] for x in h], l, loc='upper center', ncol=6, frameon=False, fontsize=7.6, handlelength=2.6, columnspacing=1.2)
-fig.tight_layout(rect=(0, 0, 1, .92), w_pad=1.5); fig.savefig('figures/noise_curves.pdf'); plt.close()
+fig.tight_layout(rect=(0, 0, 1, .94), w_pad=1.5, h_pad=.5); fig.savefig('figures/noise_curves.pdf'); plt.close()
 
 # Threshold curves at sigma 20 and 40
-fig, axs = plt.subplots(2, 1, figsize=(3.45, 3.7), sharex=True)
+fig, axs = plt.subplots(2, 1, figsize=(3.45, 2.9), sharex=True)
 for ax, n, s in ((axs[0], 'gaussian20', 20), (axs[1], 'gaussian40', 40)):
     for v in ('sobel', 'canny', 'sobel_blur', 'canny_noblur'):
         c = [p for p in thr[n][v]['curve'] if p['t'] <= 200]
@@ -61,9 +64,6 @@ def show(ax, f, inv, title=None, crop=None):
     for s in ax.spines.values(): s.set(visible=True, color='#999', lw=.4)
     if title: ax.set_title(title, fontsize=8, pad=2.5)
 order = ['sobel', 'prewitt', 'canny', 'sobel_blur', 'canny_noblur']
-fig, axs = plt.subplots(1, 2, figsize=(3.45, 1.5))
-show(axs[0], 'chart_gaussian_0', False, 'Test chart'); show(axs[1], 'truth', True, 'Exact edges')
-fig.tight_layout(pad=.2, w_pad=.4); fig.savefig('figures/chart.pdf', dpi=400, bbox_inches='tight', pad_inches=.03); plt.close()
 fig, axs = plt.subplots(2, 2, figsize=(3.45, 2.0))
 for ax, (f, t) in zip(axs.flat, (('barn_gray', 'Input (Barn)'), ('barn_sobel', 'Sobel'), ('barn_prewitt', 'Prewitt'), ('barn_canny', 'Canny'))):
     show(ax, f, 'gray' not in f, t)
@@ -140,6 +140,9 @@ for p in photos: o += [f"- {p['id']} {p['width']}x{p['height']}: density " + ', 
 o += ['', '## Astronaut 512x512 (edge pixels % per region, boxes x0 y0 x1 y1; self-agreement by Gaussian sigma, 10 patterns)']
 o += [f"- {k} {port['boxes'][k]}: " + ', '.join(f'{v} {x:.2f}' for v, x in r.items()) for k, r in port['regions'].items()]
 o += [f"- sigma {r['level']}: " + ', '.join(f"{v} {r[v]['f1']['mean']:.3f} +- {r[v]['f1']['sd']:.3f} ({r[v]['density']['mean']:.1f}% marked)" for v in V) for r in port['noise']]
+for n, d in (('Gaussian', ag), ('Salt and pepper', asp)):
+    o += ['', f'## Astronaut, {n} noise, 20 patterns: self-agreement mean +- sd / density %', '| level | ' + ' | '.join(V) + ' |', '|' + '---|' * 7]
+    o += [f"| {r['level']} | " + ' | '.join(f"{r[v]['f1']['mean']:.3f} +- {r[v]['f1']['sd']:.3f} / {r[v]['density']['mean']:.1f}" for v in V) + ' |' for r in d]
 o += ['', '## Time, ms, median +- sd'] + [f"- {p['width']}x{p['height']} ({p['megapixels']:.2f} MP): " + ', '.join(f"{a} {t['median']:.2f} +- {t['sd']:.2f}" for a, t in p['timings'].items()) + f"; Canny/Sobel {p['timings']['canny']['median']/p['timings']['sobel']['median']:.2f}" for p in tim['points']]
 Path('materials/experimental_log.md').write_text('\n'.join(o) + '\n')
 
