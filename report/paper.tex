@@ -13,7 +13,7 @@
 \begin{document}
 \title{Comparison of Edge Detection Methods:\\ Sobel, Prewitt, and Canny}
 \author{\IEEEauthorblockN{Ali Ahmed Ali Al-Saray}
-\IEEEauthorblockA{Master of Science in Electronic Systems Design Engineering\\
+\IEEEauthorblockA{Master of Science in Electronic Systems Design Engineering,
 Universiti Sains Malaysia (USM)\\
 Supervisor: Prof. Bayan Mahdi Al-Sabbar}}
 \maketitle
@@ -222,7 +222,7 @@ The common statement that Canny is robust to noise is correct for the usual pipe
 \textbf{Limitations.} Accuracy was measured on one synthetic chart with ideal steps, no blur and simple shapes. The standard deviations describe variation between noise patterns, not between images, and the photograph tests measure stability and not accuracy, and the rankings may differ on natural scenes with annotated boundaries such as the Berkeley data~\cite{Arbelaez2011ContourDetection}. Only one smoothing scale was tested, the ratio of Canny's thresholds was fixed, and a median filter, the usual remedy for salt-and-pepper noise, was not included. The tolerant F1 penalises thick lines, which matters less if a later stage thins them. Times come from Node.js on a shared virtual machine and not from a browser on a personal computer.
 
 \section{Conclusion}
-We compared Sobel, Prewitt and Canny on one threshold scale and against exact ground truth. Without noise they score alike. With noise at the default thresholds, the smoothing step decides the result: Canny without it fails sooner than Sobel, and Sobel with it remains usable. With tuned thresholds the full Canny pipeline is the best in every condition tested, since thinning and hysteresis add to what smoothing provides. The next steps are to repeat the ablation on annotated natural images, to vary the smoothing scale together with the thresholds, and to add median filtering for impulse noise. The tool is online, so readers can repeat the default comparisons on their own images.
+We compared Sobel, Prewitt and Canny on one threshold scale and against exact ground truth. Without noise they score alike. With noise at the default thresholds, the smoothing step decides the result: Canny without it fails sooner than Sobel, and Sobel with it remains usable. With tuned thresholds the full Canny pipeline is the best in every condition tested, since thinning and hysteresis add to what smoothing provides. The next steps are to repeat the ablation on annotated natural images, to vary the smoothing scale together with the thresholds, and to add median filtering for impulse noise.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

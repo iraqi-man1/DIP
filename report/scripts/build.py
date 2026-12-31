@@ -29,7 +29,7 @@ def line(ax, v, x, y, sd=None, every=None):
 
 # Noise curves: the photograph (against own clean map) and the chart (against ground truth)
 ag, asp = L('astronaut_gaussian'), L('astronaut_saltPepper')
-fig, axs = plt.subplots(2, 2, figsize=(7.1, 3.0), sharey=True, sharex='col')
+fig, axs = plt.subplots(2, 2, figsize=(7.1, 2.8), sharey=True, sharex='col')
 for row, (dg, ds, ylab) in zip(axs, ((ag, asp, 'Astronaut:\nself-agreement'), (g, sp, 'Chart: F1'))):
     for ax, d, k in ((row[0], dg, 1), (row[1], ds, 100)):
         for v in V:
@@ -42,7 +42,7 @@ fig.legend([x[0] for x in h], l, loc='upper center', ncol=6, frameon=False, font
 fig.tight_layout(rect=(0, 0, 1, .94), w_pad=1.5, h_pad=.5); fig.savefig('figures/noise_curves.pdf'); plt.close()
 
 # Threshold curves at sigma 20 and 40
-fig, axs = plt.subplots(2, 1, figsize=(3.45, 2.9), sharex=True)
+fig, axs = plt.subplots(2, 1, figsize=(3.45, 2.7), sharex=True)
 for ax, n, s in ((axs[0], 'gaussian20', 20), (axs[1], 'gaussian40', 40)):
     for v in ('sobel', 'canny', 'sobel_blur', 'canny_noblur'):
         c = [p for p in thr[n][v]['curve'] if p['t'] <= 200]
