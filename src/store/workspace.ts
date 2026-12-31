@@ -1,3 +1,4 @@
+import { msg, t } from '@/lib/i18n'
 import { create } from 'zustand'
 import { getClient } from '@/lib/cv/client'
 import type { RoundSample } from '@/lib/cv/engine'
@@ -225,7 +226,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
       set({ engine: 'loading' })
       getClient().ready.then(
         () => set({ engine: 'ready' }),
-        (e) => set({ engine: 'failed', error: `The image-processing engine did not start. Reload the page to try again. (${message(e)})` }),
+        (e) => set({ engine: 'failed', error: t('The image-processing engine did not start. Reload the page to try again. ({reason})', { reason: message(e) }) }),
       )
     }
     try {
@@ -272,7 +273,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         return {
           image: { ...image, id: `sample:${id}`, name },
           truth: mask && {
-            name: 'Exact region boundaries', mask, polarity: 'auto', resolved: 'lightEdges',
+            name: msg('Exact region boundaries'), mask, polarity: 'auto', resolved: 'lightEdges',
             edgePixels: mask.reduce((n, v) => n + (v ? 1 : 0), 0), source: null,
           },
         }
@@ -286,7 +287,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         const d = await decodeImage(file, Infinity)
         if (d.width !== image.originalWidth || d.height !== image.originalHeight) {
           throw new Error(
-            `The ground truth is ${d.width}×${d.height} but the image is ${image.originalWidth}×${image.originalHeight}. They must match pixel for pixel.`,
+            t('The ground truth is {a} but the image is {b}. They must match pixel for pixel.', { a: `${d.width}×${d.height}`, b: `${image.originalWidth}×${image.originalHeight}` }),
           )
         }
         const truth = makeTruth(file.name, { luma: toLuma(d.rgba), width: d.width, height: d.height }, 'auto', image)
@@ -383,7 +384,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         await get().loadSample(entry.imageId.slice(7))
       } else {
         void pump()
-        set({ error: `Settings restored. "${entry.imageName}" is no longer in memory, so upload it again to reproduce this result.` })
+        set({ error: t('Settings restored. "{name}" is no longer in memory, so upload it again to reproduce this result.', { name: entry.imageName }) })
       }
     },
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toLuma } from '@/lib/image/groundTruth'
+import { t } from '@/lib/i18n'
 import { decodeImage } from '@/lib/image/load'
 
 const W = 512
@@ -50,38 +51,38 @@ export function Scanline() {
   const ty = PLOT_H - (threshold / 255) * PLOT_H
 
   return (
-    <div className="grid overflow-hidden rounded-lg border border-line bg-panel md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div dir="ltr" className="grid overflow-hidden rounded-lg border border-line bg-panel md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div ref={box} className="relative aspect-square cursor-ns-resize touch-none bg-black"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); move(e.clientY) }}
         onPointerMove={(e) => (e.pointerType === 'mouse' || e.buttons) && move(e.clientY)}>
-        {gray && <img src={gray.url} alt="Photographer with a camera on a tripod" draggable={false} className="size-full object-fill" />}
+        {gray && <img src={gray.url} alt={t('Photographer with a camera on a tripod')} draggable={false} className="size-full object-fill" />}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-0.5 -translate-y-1/2 bg-accent" style={{ top: `${((row + 0.5) / W) * 100}%` }}>
-          <span className="absolute -top-6 right-2 bg-ground/85 px-1.5 font-mono text-xs text-accent">row {row}</span>
+          <span dir="auto" className="absolute -top-6 right-2 bg-ground/85 px-1.5 font-mono text-xs text-accent">{t('row {n}', { n: row })}</span>
         </div>
       </div>
       <div className="flex min-w-0 flex-col justify-between gap-4 p-4 md:p-6">
         <div>
-          <p className="mb-1 text-sm text-soft">Brightness along the line</p>
-          <svg viewBox={`0 0 ${W} ${PLOT_H}`} preserveAspectRatio="none" className="h-24 w-full overflow-visible lg:h-32" role="img" aria-label={`Brightness profile of row ${row}`}>
+          <p dir="auto" className="mb-1 text-sm text-soft">{t('Brightness along the line')}</p>
+          <svg viewBox={`0 0 ${W} ${PLOT_H}`} preserveAspectRatio="none" className="h-24 w-full overflow-visible lg:h-32" role="img" aria-label={t('Brightness profile of row {n}', { n: row })}>
             <path d={`M0,${PLOT_H}H${W}`} stroke="var(--color-line)" vectorEffect="non-scaling-stroke" />
             {model && <path d={model.intensity} fill="none" stroke="var(--color-ink)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
           </svg>
         </div>
         <div>
-          <p className="mb-1 text-sm text-soft">How fast it changes</p>
-          <svg viewBox={`0 0 ${W} ${PLOT_H}`} preserveAspectRatio="none" className="h-24 w-full overflow-visible lg:h-32" role="img" aria-label={`Gradient of row ${row} with threshold ${threshold}`}>
+          <p dir="auto" className="mb-1 text-sm text-soft">{t('How fast it changes')}</p>
+          <svg viewBox={`0 0 ${W} ${PLOT_H}`} preserveAspectRatio="none" className="h-24 w-full overflow-visible lg:h-32" role="img" aria-label={t('Gradient of row {n} with threshold {v}', { n: row, v: threshold })}>
             <path d={`M0,${PLOT_H}H${W}`} stroke="var(--color-line)" vectorEffect="non-scaling-stroke" />
             {model && <path d={`${model.gradient}L${W},${PLOT_H}L0,${PLOT_H}Z`} fill="var(--color-accent)" fillOpacity="0.18" stroke="var(--color-accent)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
             <path d={`M0,${ty}H${W}`} stroke="var(--color-ink)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
         <div>
-          <p className="mb-1 flex justify-between text-sm text-soft"><span>Marked as edges</span><span className="font-mono text-ink">{model?.edges.length ?? 0} px</span></p>
+          <p className="mb-1 flex justify-between text-sm text-soft rtl:flex-row-reverse"><span>{t('Marked as edges')}</span><span dir="ltr" className="font-mono text-ink">{model?.edges.length ?? 0} px</span></p>
           <svg viewBox={`0 0 ${W} 10`} preserveAspectRatio="none" className="h-4 w-full rounded-xs bg-black" aria-hidden="true">{model && <path d={model.ticks} stroke="#fff" strokeWidth="1" />}</svg>
         </div>
         <div className="grid grid-cols-2 gap-5 text-sm text-soft">
-          <label>Row<input type="range" className="range" min={0} max={511} value={row} onChange={(e) => setRow(Number(e.target.value))} style={{ '--fill': `${(row / 511) * 100}%` } as React.CSSProperties} /></label>
-          <label>Threshold<input type="range" className="range" min={0} max={200} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} style={{ '--fill': `${threshold / 2}%` } as React.CSSProperties} /></label>
+          <label>{t('Row')}<input type="range" className="range" min={0} max={511} value={row} onChange={(e) => setRow(Number(e.target.value))} style={{ '--fill': `${(row / 511) * 100}%` } as React.CSSProperties} /></label>
+          <label>{t('Threshold')}<input type="range" className="range" min={0} max={200} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} style={{ '--fill': `${threshold / 2}%` } as React.CSSProperties} /></label>
         </div>
       </div>
     </div>

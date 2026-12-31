@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 export type Polarity = 'auto' | 'lightEdges' | 'darkEdges'
 
 export interface GroundTruthMask {
@@ -25,15 +27,15 @@ export function buildGroundTruth(luma: Uint8Array, polarity: Polarity): GroundTr
   const n = luma.length
   if (mid / n > MAX_MIDTONE_SHARE) {
     throw new Error(
-      `This does not look like an edge map: ${Math.round((100 * mid) / n)}% of its pixels are mid-grey. Use a black and white image in which only the edges are drawn.`,
+      t('This does not look like an edge map: {p}% of its pixels are mid-grey. Use a black and white image in which only the edges are drawn.', { p: Math.round((100 * mid) / n) }),
     )
   }
   const resolved = polarity === 'auto' ? (bright <= n / 2 ? 'lightEdges' : 'darkEdges') : polarity
   const edgePixels = resolved === 'lightEdges' ? bright : n - bright
-  if (edgePixels === 0) throw new Error('This image contains no edge pixels, so there is nothing to compare against.')
+  if (edgePixels === 0) throw new Error(t('This image contains no edge pixels, so there is nothing to compare against.'))
   if (edgePixels / n > MAX_EDGE_SHARE) {
     throw new Error(
-      `With this polarity ${Math.round((100 * edgePixels) / n)}% of the pixels count as edges. Switch the polarity to match your file.`,
+      t('With this polarity {p}% of the pixels count as edges. Switch the polarity to match your file.', { p: Math.round((100 * edgePixels) / n) }),
     )
   }
   const mask = new Uint8Array(n)

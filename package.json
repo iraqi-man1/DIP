@@ -12,7 +12,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^6.0.2",
     "@fontsource-variable/archivo": "^6.0.2",
+    "@fontsource-variable/noto-sans-arabic": "^6.0.1",
     "@fontsource-variable/spline-sans-mono": "^6.0.2",
     "@techstark/opencv-js": "^4.12.0-release.1",
     "fflate": "^0.8.4",

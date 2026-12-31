@@ -8,6 +8,7 @@
     <meta name="description" content="Compare the Sobel, Prewitt and Canny edge detectors on your own images, with measured timing, edge statistics and accuracy against ground truth." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script>
+      try { const l = localStorage.getItem('edgelab.lang') ?? (navigator.language.startsWith('ar') ? 'ar' : 'en'); if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl' } } catch {}
       try { if (localStorage.getItem('edgelab.theme') === 'light') document.documentElement.dataset.theme = 'light' } catch {}
     </script>
     <title>EdgeLab</title>

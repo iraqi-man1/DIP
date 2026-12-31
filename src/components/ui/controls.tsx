@@ -1,4 +1,5 @@
 import { AlertTriangle, Info, LoaderCircle, X } from 'lucide-react'
+import { t } from '@/lib/i18n'
 import { type ButtonHTMLAttributes, type CSSProperties, type ReactNode, useEffect, useId, useState } from 'react'
 
 export function Button({ variant = 'quiet', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'quiet' | 'ghost' }) {
@@ -54,7 +55,7 @@ export function Slider({ label, value, min, max, step = 1, unit, hint, tint, dis
         <label htmlFor={id} className="text-sm text-soft">{label}</label>
         <span className="flex items-center gap-1 text-dim">
           <input
-            aria-label={`${label}, exact value`} inputMode="decimal" disabled={disabled}
+            dir="ltr" aria-label={t('{label}, exact value', { label })} inputMode="decimal" disabled={disabled}
             className="w-14 rounded border border-line bg-ground px-1.5 py-0.5 text-right font-mono text-[13px] text-ink"
             value={draft ?? String(value)}
             onChange={(e) => setDraft(e.target.value)}
@@ -108,7 +109,7 @@ export function Notice({ kind = 'info', children, onDismiss }: { kind?: 'info' |
     <div role={kind === 'error' ? 'alert' : undefined} className={`flex animate-rise items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm ${kind === 'error' ? 'border-danger/50 bg-danger/10 text-ink' : 'border-line bg-raised text-soft'}`}>
       <Icon size={16} className={`mt-0.5 shrink-0 ${kind === 'error' ? 'text-danger' : 'text-accent'}`} aria-hidden="true" />
       <div className="min-w-0 flex-1 break-words">{children}</div>
-      {onDismiss && <button aria-label="Dismiss" className="p-0.5 text-dim hover:text-ink" onClick={onDismiss}><X size={16} /></button>}
+      {onDismiss && <button aria-label={t('Dismiss')} className="p-0.5 text-dim hover:text-ink" onClick={onDismiss}><X size={16} /></button>}
     </div>
   )
 }

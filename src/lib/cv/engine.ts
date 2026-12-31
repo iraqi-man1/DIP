@@ -11,6 +11,7 @@ import {
   type SweepCell,
   type SweepPoint,
 } from '../types'
+import { msg } from '../msg'
 import { traceCanny } from './cannyStages'
 import { cannyBlur, detect, magnitudeOf, prewittGradients, sobelGradients } from './detectors'
 import { compareToReference } from './metrics'
@@ -178,7 +179,7 @@ export class Engine {
     const gray = this.cleanGray!
     const { cols: width, rows: height } = gray
     const stages: Stage[] = [
-      { key: 'gray', title: 'Greyscale', caption: 'Luminance: 0.299 R + 0.587 G + 0.114 B', data: bytes(gray) },
+      { key: 'gray', title: msg('Greyscale'), caption: msg('Luminance: 0.299 R + 0.587 G + 0.114 B'), data: bytes(gray) },
     ]
     scoped((track) => {
       const signed = (m: Mat) => Uint8Array.from(m.data32F, (v) => Math.max(0, Math.min(255, Math.round(128 + v))))
@@ -188,11 +189,11 @@ export class Engine {
         const t = traceCanny(bytes(blurred), width, height, Math.min(p.low, p.high), Math.max(p.low, p.high), p.l2Gradient)
         const show = (a: Float64Array) => Uint8Array.from(a, (v) => Math.min(255, Math.round(v / 4)))
         stages.push(
-          { key: 'blur', title: 'Gaussian smoothing', caption: p.blurSize ? `${p.blurSize}×${p.blurSize} kernel, σ = ${p.sigma}` : 'Disabled', data: bytes(blurred) },
-          { key: 'gradient', title: 'Gradient magnitude', caption: '3×3 Sobel on the smoothed image', data: show(t.magnitude) },
-          { key: 'nms', title: 'Non-maximum suppression', caption: 'Only ridge tops survive, one pixel wide', data: show(t.thinned) },
-          { key: 'classes', title: 'Double threshold', caption: `White: strong (> ${p.high}). Grey: weak (> ${p.low})`, data: t.classes.map((c) => (c === 2 ? 255 : c === 1 ? 110 : 0)) },
-          { key: 'edges', title: 'Hysteresis', caption: 'Weak pixels kept only if linked to a strong one', data: t.edges },
+          { key: 'blur', title: msg('Gaussian smoothing'), caption: p.blurSize ? msg('{size} kernel, σ = {sigma}') : msg('Disabled'), values: { size: `${p.blurSize}×${p.blurSize}`, sigma: p.sigma }, data: bytes(blurred) },
+          { key: 'gradient', title: msg('Gradient magnitude'), caption: msg('3×3 Sobel on the smoothed image'), data: show(t.magnitude) },
+          { key: 'nms', title: msg('Non-maximum suppression'), caption: msg('Only ridge tops survive, one pixel wide'), data: show(t.thinned) },
+          { key: 'classes', title: msg('Double threshold'), caption: msg('White: strong (> {high}). Grey: weak (> {low})'), values: { high: p.high, low: p.low }, data: t.classes.map((c) => (c === 2 ? 255 : c === 1 ? 110 : 0)) },
+          { key: 'edges', title: msg('Hysteresis'), caption: msg('Weak pixels kept only if linked to a strong one'), data: t.edges },
         )
         return
       }
@@ -208,10 +209,10 @@ export class Engine {
       const mag8 = track(new cv.Mat())
       mag.convertTo(mag8, cv.CV_8U)
       stages.push(
-        { key: 'gx', title: 'Horizontal gradient Gx', caption: 'Mid-grey is zero. Responds to vertical edges', data: signed(track(g.gx!)) },
-        { key: 'gy', title: 'Vertical gradient Gy', caption: 'Mid-grey is zero. Responds to horizontal edges', data: signed(track(g.gy!)) },
-        { key: 'magnitude', title: 'Gradient magnitude', caption: '√(Gx² + Gy²), in grey levels', data: bytes(mag8) },
-        { key: 'edges', title: 'Threshold', caption: `Magnitude above ${settings[algorithm].threshold}`, data: bytes(track(detect(cv, gray, algorithm, full))) },
+        { key: 'gx', title: msg('Horizontal gradient Gx'), caption: msg('Mid-grey is zero. Responds to vertical edges'), data: signed(track(g.gx!)) },
+        { key: 'gy', title: msg('Vertical gradient Gy'), caption: msg('Mid-grey is zero. Responds to horizontal edges'), data: signed(track(g.gy!)) },
+        { key: 'magnitude', title: msg('Gradient magnitude'), caption: msg('√(Gx² + Gy²), in grey levels'), data: bytes(mag8) },
+        { key: 'edges', title: msg('Threshold'), caption: msg('Magnitude above {n}'), values: { n: settings[algorithm].threshold }, data: bytes(track(detect(cv, gray, algorithm, full))) },
       )
     })
     return { width, height, stages }

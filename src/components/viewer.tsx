@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 interface View {
@@ -107,7 +108,7 @@ export function ViewSurface({ width, height, children, label, onDragHandle }: {
 
   return (
     <div
-      ref={ref} tabIndex={0} role="group" aria-label={`${label}. Plus and minus zoom, arrow keys pan.`}
+      ref={ref} tabIndex={0} role="group" dir="ltr" aria-label={t('{label}. Plus and minus zoom, arrow keys pan.', { label })}
       className={`relative w-full touch-pan-y overflow-hidden bg-black select-none ${view.scale > 1 ? 'cursor-grab touch-none active:cursor-grabbing' : 'cursor-crosshair'}`}
       style={{ aspectRatio: `${width} / ${height}` }}
       onPointerDown={(e) => {

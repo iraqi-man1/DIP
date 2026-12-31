@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '@/lib/i18n'
 import { Segmented } from './ui/controls'
 
 const PATCH = [
@@ -27,17 +28,17 @@ export function ConvolutionExplorer({ operator }: { operator: 'sobel' | 'prewitt
   return (
     <div className="rounded-lg border border-line bg-panel p-4 md:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-soft">Pick a pixel in the patch</p>
-        <Segmented hideLabel label="Kernel direction" value={dir} onChange={setDir} options={[{ value: 'x', label: 'Gx kernel' }, { value: 'y', label: 'Gy kernel' }]} />
+        <p className="text-sm text-soft">{t('Pick a pixel in the patch')}</p>
+        <Segmented hideLabel label={t('Kernel direction')} value={dir} onChange={setDir} options={[{ value: 'x', label: t('Gx kernel') }, { value: 'y', label: t('Gy kernel') }]} />
       </div>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <div className="grid gap-px font-mono text-xs" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+        <div dir="ltr" className="grid gap-px font-mono text-xs" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
           {PATCH.flatMap((row, y) => row.map((v, x) => {
             const inner = x > 0 && y > 0 && x < cols - 1 && y < PATCH.length - 1
             const covered = Math.abs(x - at.x) <= 1 && Math.abs(y - at.y) <= 1
             const centre = x === at.x && y === at.y
             return (
-              <button key={`${x},${y}`} disabled={!inner} aria-label={`Row ${y + 1}, column ${x + 1}, value ${v}`} aria-pressed={centre}
+              <button key={`${x},${y}`} disabled={!inner} aria-label={t('Row {y}, column {x}, value {v}', { y: y + 1, x: x + 1, v })} aria-pressed={centre}
                 onClick={() => setAt({ x, y })} onPointerEnter={(e) => e.pointerType === 'mouse' && inner && setAt({ x, y })}
                 className="relative aspect-square" style={{ background: `rgb(${v} ${v} ${v})`, color: v > 120 ? '#0b1622' : '#e8f0f7', boxShadow: centre ? 'inset 0 0 0 3px var(--color-accent)' : covered ? 'inset 0 0 0 1.5px var(--color-accent)' : undefined }}>
                 {v}
@@ -46,8 +47,8 @@ export function ConvolutionExplorer({ operator }: { operator: 'sobel' | 'prewitt
           }))}
         </div>
         <div className="min-w-0">
-          <p className="mb-2 text-sm text-soft">Pixel × kernel weight</p>
-          <div className="grid max-w-sm grid-cols-3 gap-1.5 font-mono text-[13px]">
+          <p className="mb-2 text-sm text-soft">{t('Pixel × kernel weight')}</p>
+          <div dir="ltr" className="grid max-w-sm grid-cols-3 gap-1.5 font-mono text-[13px]">
             {window.flatMap((r, j) => r.map((v, i) => (
               <div key={`${j}${i}`} className="rounded bg-ground px-2 py-1.5">
                 <span className="text-dim">{v} × {signed(kernel[j]![i]!)}</span>
@@ -55,8 +56,8 @@ export function ConvolutionExplorer({ operator }: { operator: 'sobel' | 'prewitt
               </div>
             )))}
           </div>
-          <p className="mt-4" aria-live="polite">Sum: <strong className="font-mono text-lg text-accent">{signed(total)}</strong></p>
-          <p className="mt-1 text-sm text-dim">Normalised by {operator === 'sobel' ? 4 : 3}: {signed(Math.round(total / (operator === 'sobel' ? 4 : 3)))} grey levels</p>
+          <p className="mt-4" aria-live="polite">{t('Sum:')}{' '}<strong className="font-mono text-lg text-accent" dir="ltr">{signed(total)}</strong></p>
+          <p className="mt-1 text-sm text-dim">{t('Divided by {gain}: {n} grey levels', { gain: operator === 'sobel' ? 4 : 3, n: signed(Math.round(total / (operator === 'sobel' ? 4 : 3))) })}</p>
         </div>
       </div>
     </div>

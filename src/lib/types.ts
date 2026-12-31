@@ -110,7 +110,9 @@ export interface SweepPoint {
 export interface Stage {
   key: string
   title: string
+  /** May contain {name} placeholders, filled from `values` when shown. */
   caption: string
+  values?: Record<string, string | number>
   /** One byte per pixel. */
   data: Uint8Array
 }

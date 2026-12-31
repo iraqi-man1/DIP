@@ -1,3 +1,4 @@
+import { t, useLang } from '@/lib/i18n'
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -13,14 +14,15 @@ const Learn = lazy(() => import('./pages/learn/Learn').then((m) => ({ default: m
 
 export function App() {
   const { pathname } = useLocation()
+  const lang = useLang()
   useEffect(() => {
     // Braces matter: newer browsers return a promise here, which React would call as a cleanup.
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
   return (
-    <Shell>
+    <Shell key={lang}>
       <ErrorBoundary key={pathname}>
-        <Suspense fallback={<div className="grid min-h-[60vh] place-items-center"><Spinner label="Loading page" /></div>}>
+        <Suspense fallback={<div className="grid min-h-[60vh] place-items-center"><Spinner label={t('Loading page')} /></div>}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/studio" element={<Studio />} />

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { ALGO_META } from '../defaults'
 import type { DetectionResult } from '../types'
 
@@ -78,6 +79,6 @@ export function toCanvas(img: ImageData, maxSide = Infinity): HTMLCanvasElement 
 
 export function toPng(img: ImageData): Promise<Blob> {
   return new Promise((resolve, reject) =>
-    toCanvas(img).toBlob((b) => (b ? resolve(b) : reject(new Error('The browser could not encode this image.'))), 'image/png'),
+    toCanvas(img).toBlob((b) => (b ? resolve(b) : reject(new Error(t('The browser could not encode this image.')))), 'image/png'),
   )
 }
