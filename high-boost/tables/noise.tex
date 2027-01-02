@@ -1,0 +1,20 @@
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\rowcolor{usm} & \multicolumn{2}{c|}{\hd{$\sigma_n=2$}} & \multicolumn{2}{c|}{\hd{$\sigma_n=5$}} & \multicolumn{2}{c|}{\hd{$\sigma_n=10$}} \\
+\rowcolor{usm}\hd{Method} & \hd{PSNR} & \hd{SSIM} & \hd{PSNR} & \hd{SSIM} & \hd{PSNR} & \hd{SSIM} \\
+\hline
+Degraded input & 24.67 & 0.709 & 24.24 & 0.623 & 23.02 & 0.474 \\
+\hline
+\rowcolor{tint}High-boost, $k=2$ & 25.85 & 0.699 & 22.76 & 0.474 & 18.55 & 0.291 \\
+\hline
+Laplacian (tuned) & 25.16 & 0.681 & 24.22 & 0.613 & 22.83 & 0.457 \\
+\hline
+\rowcolor{tint}High-boost (tuned) & 25.97 & 0.735 & 24.60 & 0.618 & 22.78 & 0.453 \\
+\hline
+Low-pass only (tuned) & 24.55 & 0.712 & 24.36 & 0.666 & 23.89 & 0.635 \\
+\hline
+\rowcolor{tint}Noise-limited high-boost (tuned) & \textbf{26.37} & \textbf{0.778} & \textbf{25.55} & \textbf{0.722} & \textbf{24.87} & \textbf{0.673} \\
+\hline
+Wiener, blur known (tuned) & 27.11 & 0.786 & 25.63 & 0.695 & 23.97 & 0.581 \\
+\hline
+\end{tabular}

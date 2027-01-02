@@ -1,0 +1,18 @@
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\rowcolor{usm} & \multicolumn{3}{c|}{\hd{1 px tolerance}} & \hd{0 px} & \hd{2 px} & \hd{Edge} \\
+\rowcolor{usm}\hd{Detector} & \hd{P} & \hd{R} & \hd{F1} & \hd{F1} & \hd{F1} & \hd{px (\%)} \\
+\hline
+Sobel & 0.979 & \textbf{0.871} & \textbf{0.922} & 0.631 & \textbf{0.931} & 4.29 \\
+\hline
+\rowcolor{tint}Prewitt & 0.980 & \textbf{0.871} & \textbf{0.922} & 0.622 & \textbf{0.931} & 4.39 \\
+\hline
+Canny & \textbf{1.000} & 0.827 & 0.905 & 0.738 & 0.906 & 1.96 \\
+\hline
+\rowcolor{tint}Sobel + smoothing & 0.806 & 0.826 & 0.816 & 0.458 & 0.904 & 6.03 \\
+\hline
+Prewitt + smoothing & 0.805 & 0.826 & 0.815 & 0.458 & 0.904 & 6.03 \\
+\hline
+\rowcolor{tint}Canny, no smoothing & \textbf{1.000} & 0.842 & 0.914 & \textbf{0.826} & \textbf{0.931} & 1.94 \\
+\hline
+\end{tabular}

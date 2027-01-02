@@ -1,0 +1,28 @@
+\contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
+\contentsline {section}{\numberline {2}Theoretical Background}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Filtering in the Frequency Domain}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Unsharp Masking and High-Boost Filtering}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Measuring Enhancement}{4}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Mathematical Equations}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Transform and Distance}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Low-Pass Filters}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}High-Boost Filter}{5}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Why It Reduces Blur}{6}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Noise and the Noise-Limited Filter}{7}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Quality Measures}{7}{subsection.3.6}%
+\contentsline {section}{\numberline {4}Proposed Algorithm}{7}{section.4}%
+\contentsline {section}{\numberline {5}Python Implementation}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Program}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Checks}{9}{subsection.5.2}%
+\contentsline {section}{\numberline {6}Experimental Setup}{10}{section.6}%
+\contentsline {section}{\numberline {7}Results}{11}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Original and Enhanced Images}{11}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Effect of the Boost}{12}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Comparison of Methods without Noise}{13}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Effect of the Filter Type}{14}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Images with Noise}{14}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Photographs without a Reference}{16}{subsection.7.6}%
+\contentsline {section}{\numberline {8}Discussion}{17}{section.8}%
+\contentsline {section}{\numberline {9}Conclusion}{18}{section.9}%
+\contentsline {section}{References}{19}{section*.17}%
+\contentsline {section}{Appendix A: Python Code}{21}{section*.18}%

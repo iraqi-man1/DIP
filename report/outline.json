@@ -1,0 +1,5 @@
+{"title":"Comparison of Edge Detection Methods: Sobel, Prewitt, and Canny",
+ "main_claim":"At a fixed threshold, noise robustness comes from the smoothing step and not from the rest of Canny; with tuned thresholds the full Canny pipeline is still best.",
+ "sections":["Introduction","Related Work","Method","Experimental Setup","Results","Discussion","Conclusion"],
+ "figures":["pipeline (TikZ)","chart_maps","noise_curves","threshold_curves","photo_maps"],
+ "tables":["clean","tuned","photos","timing"]}

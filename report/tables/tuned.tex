@@ -1,0 +1,18 @@
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\rowcolor{usm} & \multicolumn{3}{c|}{\hd{Clean}} & \multicolumn{3}{c|}{\hd{Gaussian $\sigma=20$}} & \multicolumn{3}{c|}{\hd{Gaussian $\sigma=40$}} & \multicolumn{3}{c|}{\hd{Salt and pepper 5\%}} \\
+\rowcolor{usm}\hd{Detector} & \hd{$T{=}30$} & \hd{Tuned} & \hd{$T^{*}$} & \hd{$T{=}30$} & \hd{Tuned} & \hd{$T^{*}$} & \hd{$T{=}30$} & \hd{Tuned} & \hd{$T^{*}$} & \hd{$T{=}30$} & \hd{Tuned} & \hd{$T^{*}$} \\
+\hline
+Sobel & \textbf{0.922} & 0.986 & 4 & 0.316 & 0.897 & 64 & 0.156 & 0.707 & 110 & 0.254 & 0.627 & 110 \\
+\hline
+\rowcolor{tint}Prewitt & \textbf{0.922} & 0.986 & 4 & 0.356 & 0.898 & 62 & 0.161 & 0.718 & 100 & 0.258 & 0.675 & 110 \\
+\hline
+Canny & 0.905 & \textbf{1.000} & 2 & \textbf{0.930} & \textbf{0.937} & 22 & 0.660 & \textbf{0.891} & 44 & \textbf{0.818} & \textbf{0.893} & 40 \\
+\hline
+\rowcolor{tint}Sobel + smoothing & 0.816 & 0.830 & 26 & 0.819 & 0.821 & 28 & 0.802 & 0.804 & 32 & 0.803 & 0.804 & 30 \\
+\hline
+Prewitt + smoothing & 0.815 & 0.830 & 26 & 0.817 & 0.820 & 28 & \textbf{0.803} & 0.803 & 30 & 0.803 & 0.804 & 30 \\
+\hline
+\rowcolor{tint}Canny, no smoothing & 0.914 & 0.986 & 4 & 0.140 & 0.896 & 88 & 0.139 & 0.731 & 150 & 0.184 & 0.682 & 140 \\
+\hline
+\end{tabular}

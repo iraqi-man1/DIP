@@ -1,0 +1,19 @@
+\contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
+\contentsline {section}{\numberline {2}Related Work}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Gradient Detectors and Smoothing}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Comparisons of the Three Detectors}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}How Edge Maps Are Scored}{4}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Method}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Detectors}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Ablation}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Metrics}{6}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Experimental Setup}{6}{section.4}%
+\contentsline {section}{\numberline {5}Results}{8}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Clean Image}{8}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Noise at Default Thresholds}{8}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Tuned Thresholds}{10}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Photographs}{11}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Processing Time}{12}{subsection.5.5}%
+\contentsline {section}{\numberline {6}Discussion}{13}{section.6}%
+\contentsline {section}{\numberline {7}Conclusion}{14}{section.7}%
+\contentsline {section}{References}{15}{section*.10}%

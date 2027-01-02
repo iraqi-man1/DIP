@@ -1,0 +1,454 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,graphicx,cite,microtype,tikz}
+\usepackage[table]{xcolor}
+\usepackage{titlesec,caption,enumitem,etoolbox,needspace,indentfirst}
+\renewcommand{\citepunct}{], [}\renewcommand{\citedash}{]--[}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize\linespread{1.0}\selectfont,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  keywordstyle=\color{usm}\bfseries,commentstyle=\color{black!60}\itshape,stringstyle=\color{black!65},breaklines=true,
+  frame=single,rulecolor=\color{usm},framerule=.8pt,framesep=5pt,xleftmargin=6pt,xrightmargin=6pt,aboveskip=8pt,belowskip=8pt}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\definecolor{usm}{HTML}{4B2079}
+\definecolor{tint}{HTML}{F1ECF8}
+\hypersetup{pdftitle={Image Enhancement Using Frequency-Domain High-Boost Filtering},pdfauthor={ALSARRAY ALI AHMED ALI}}
+
+% Text: 12 pt Times, 1.5 line spacing, first line indented
+\linespread{1.43}\selectfont
+\setlength{\parindent}{0.5in}\setlength{\parskip}{4pt plus 1pt}
+\setlist{itemsep=2pt,topsep=2pt,parsep=0pt,leftmargin=0.38in}
+\emergencystretch=1.5em
+\clubpenalty=10000 \widowpenalty=10000
+
+% Headings: purple, sections with a rule below
+\titleformat{\section}{\color{usm}\bfseries\large}{\thesection.}{0.35em}{}[{\vspace{1pt}\color{usm}\titlerule[0.8pt]}]
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titleformat{\subsection}{\color{usm}\bfseries\normalsize}{\thesubsection}{0.35em}{}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+
+\pretocmd{\section}{\Needspace*{6\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace*{3\baselineskip}}{}{}
+
+% Captions and tables
+\captionsetup{font={normalsize,stretch=1.1},labelsep=colon,justification=centering,skip=5pt}
+\renewcommand{\figurename}{Fig.}
+\crefname{figure}{Fig.}{Figs.}
+\crefname{table}{Table}{Tables}
+\crefname{equation}{Eq.}{Eqs.}
+\arrayrulecolor{usm}\setlength{\arrayrulewidth}{1pt}\renewcommand{\arraystretch}{1.0}
+\newcommand{\hd}[1]{\textcolor{white}{\textbf{#1}}}
+\AtBeginEnvironment{tabular}{\linespread{1.1}\selectfont}
+\setlength{\textfloatsep}{14pt plus 2pt}\setlength{\intextsep}{12pt plus 2pt}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.75}
+
+% Contents as a table
+\makeatletter
+\newif\iftint
+\newcommand{\tocrow}[2]{\par\nointerlineskip\noindent
+  \iftint\def\rowbg{tint}\else\def\rowbg{white}\fi
+  {\setlength{\fboxsep}{3.6pt}\setlength{\fboxrule}{1pt}%
+  \fcolorbox{usm}{\rowbg}{\makebox[\dimexpr.87\textwidth-9.2pt][l]{\strut#1}}\kern-1pt
+  \fcolorbox{usm}{\rowbg}{\makebox[\dimexpr.13\textwidth-8.2pt][c]{\strut#2}}}\par\nointerlineskip\vskip-1pt
+  \iftint\global\tintfalse\else\global\tinttrue\fi}
+\newcommand{\tochead}{\par\noindent{\setlength{\fboxsep}{3.6pt}\setlength{\fboxrule}{1pt}%
+  \fcolorbox{usm}{usm}{\makebox[\dimexpr.87\textwidth-9.2pt][l]{\strut\hd{Section}}}\kern-1pt
+  \fcolorbox{usm}{usm}{\makebox[\dimexpr.13\textwidth-8.2pt][c]{\strut\hd{Page}}}}\par\nointerlineskip\vskip-1pt}
+\renewcommand{\l@section}[2]{\tocrow{\def\numberline##1{##1. }\textbf{#1}}{#2}}
+\renewcommand{\l@subsection}[2]{\tocrow{\def\numberline##1{##1 }\hspace{0.25in}#1}{#2}}
+\newcommand{\contentstable}{{\linespread{1.0}\selectfont\parskip=0pt
+  \section*{\Large Contents}\vspace{4pt}\tochead\@starttoc{toc}}}
+\makeatother
+
+\begin{document}
+\begin{titlepage}
+\centering\linespread{1.3}\selectfont\parskip=0pt
+\vspace*{0.35in}
+\includegraphics[width=4.37in]{images/usm-logo.png}\par\vspace{0.35in}
+{\LARGE\bfseries Image Enhancement Using\\[4pt] Frequency-Domain High-Boost Filtering\par}\vspace{0.5in}
+{\large\bfseries By:\\ ALSARRAY ALI AHMED ALI\par}
+(Identification No.: USM202611601, Matric No.: 26106727)\par\vspace{0.5in}
+{\Large\bfseries ASSIGNMENT\par}\vspace{0.2in}
+Course: Advanced Digital Signal and Image Processing\\
+Programme: Master of Science in Electronic Systems Design Engineering\\
+Offshore Al-Mustaqbal University\\
+Lecturer: Prof. Bayan Mahdi Al-Sabbar\par\vspace{0.4in}
+School of Electrical and Electronic Engineering\\
+Engineering Campus, Penang (partnered with Al-Mustaqbal University, Iraq)\\
+\textbf{UNIVERSITI SAINS MALAYSIA (USM)}\par\vspace{0.3in}
+\textbf{January 2027}
+\end{titlepage}
+\setcounter{page}{2}
+\contentstable
+\clearpage
+
+\section{Introduction}
+Photographs are often softer than the scene they show. Defocus, motion and the optics of the camera weaken fine detail, which lies in the high spatial frequencies of the image. Sharpening tries to bring that detail back. The oldest way to do so is unsharp masking, in which a blurred copy is subtracted from the image to isolate its detail, and the detail is added back~\cite{Levi1974Unsharp,Gonzalez2018Digital}. High-boost filtering is the same operation with a larger weight on the detail. It is a standard method of image enhancement~\cite{Gonzalez2018Digital} and is still used in medical imaging~\cite{Habeeb2023Medical,Devi2015Mammographic}.
+
+In the frequency domain the method becomes one multiplication: the spectrum of the image is multiplied by a filter that leaves low frequencies unchanged and amplifies high ones. This form makes the two parameters easy to read. The cut-off frequency says which detail is boosted, and the boost says by how much. It also shows the main weakness. Noise is strong at high frequencies compared with the image, so the filter amplifies it too.
+
+This report explains the method, implements it in Python and measures what it does to real photographs. It covers:
+\begin{itemize}
+\item the theory and equations of high-boost filtering in the frequency domain, and why it can undo part of a blur;
+\item an algorithm and its implementation with NumPy, with ideal, Butterworth and Gaussian filters;
+\item tests on four photographs with a known reference, scored by the peak signal-to-noise ratio (PSNR) and the structural similarity index (SSIM), at three blur levels and four noise levels;
+\item a noise-limited variant, and results on photographs that have no reference.
+\end{itemize}
+
+\section{Theoretical Background}
+\subsection{Filtering in the Frequency Domain}
+The two-dimensional discrete Fourier transform (DFT) writes an image as a sum of sinusoids. Slow changes of brightness, such as a sky or a wall, are described by low frequencies near the centre of the shifted spectrum. Edges, texture and noise need high frequencies~\cite{Gonzalez2018Digital}. Convolving an image with a mask equals multiplying the two spectra, so any linear filter can be designed directly as a transfer function $H(u,v)$. The fast Fourier transform (FFT) makes this practical: it reduces the cost of an $N$-point transform from the order of $N^2$ operations to $N\log N$~\cite{Cooley1965Algorithm}.
+
+The DFT treats the image as one period of a repeating pattern. The left edge is then a neighbour of the right edge, and where they differ there is a jump that is not in the scene~\cite{Harris1978Windows}. To stop opposite borders from mixing, the image is padded before the transform and cropped after it. The textbook pads with zeros to twice the size~\cite{Gonzalez2018Digital}. We pad with a mirror image instead, for a reason given in \cref{sec:implcheck}.
+
+\subsection{Unsharp Masking and High-Boost Filtering}
+Levi described unsharp masking and related enhancement techniques in 1974~\cite{Levi1974Unsharp}. A comparison of several variants found that most are very sensitive to the enhancement factor~\cite{Badamchizadeh2004Comparative}, which is the boost $k$ in this report. Two side effects are well known: noise is amplified in smooth areas, and strong edges overshoot and form halos~\cite{Polesel2000Image,Joy2023Gradient}. Many improvements address them. Polesel \emph{et al.}\ use an adaptive filter that sharpens where there is detail and does little in smooth areas~\cite{Polesel2000Image}. Deng replaces the linear low-pass filter with one that preserves edges, which reduces halos, and treats values that leave the grey-level range~\cite{Deng2011Generalized}. Ye and Ma set the strength for each pixel from an estimate of the local blur~\cite{Ye2018Blurriness}.
+
+In the frequency domain, high-boost filtering was used early to bring out streets and parks in satellite images, where the authors valued the freedom to tailor the filter to chosen features~\cite{Duggin1988Application}. Later work combines it with other steps, such as a Wiener filter~\cite{Habeeb2023Medical} or a stationary wavelet transform~\cite{Devi2015Mammographic} for medical images, or speeds it up on parallel hardware~\cite{Satapathy2019Optimized}. Hosseini and Plataniotis build a deblurring filter on a related idea: it boosts the frequencies that the blur has weakened, while a Gaussian low-pass filter keeps noise apart~\cite{Hosseini2020Convolutional}. Our noise-limited variant in \cref{sec:limited} follows the same reasoning in a much simpler form.
+
+\subsection{Measuring Enhancement}
+\label{sec:measuring}
+PSNR and SSIM compare an image with a reference. PSNR depends only on the mean squared error. SSIM compares local brightness, contrast and structure, and was designed to agree better with human judgement~\cite{Wang2004Image}. The two are mathematically related for common degradations such as Gaussian blur and noise~\cite{Hore2010Image}, but they can still rank images differently, so we report both.
+
+Both need a true reference. When a photograph is simply sharpened, the only other image at hand is the input, and comparing with it answers a different question: how much the image was changed. We show this with numbers in \cref{sec:noref}. Our scored tests therefore start from a sharp photograph, blur it, enhance the blurred version and compare the result with the sharp original.
+
+\section{Mathematical Equations}
+\subsection{Transform and Distance}
+Let $f(x,y)$ be a grey image padded to $P\times Q$ pixels. Its DFT and the filtered image are
+\begin{align}
+F(u,v)&=\sum_{x=0}^{P-1}\sum_{y=0}^{Q-1}f(x,y)\,e^{-j2\pi(ux/P+vy/Q)}, \label{eq:dft}\\
+g(x,y)&=\mathcal F^{-1}\{H(u,v)\,F(u,v)\}. \label{eq:filter}
+\end{align}
+The filters depend only on the distance from zero frequency. We measure it in cycles per pixel,
+\begin{equation}
+D(u,v)=\sqrt{(u/P)^2+(v/Q)^2},
+\label{eq:dist}
+\end{equation}
+with $u$ and $v$ counted from the centre of the shifted spectrum. The highest value along each axis is 0.5. A cut-off $D_0$ then has the same meaning for every image size. In the textbook's units, which count DFT samples, it is $D_0P$ for a square image.
+
+\subsection{Low-Pass Filters}
+The ideal filter, the Butterworth filter of order $n$ and the Gaussian filter are~\cite{Gonzalez2018Digital}
+\begin{equation}
+H_{\mathrm{I}}=\begin{cases}1,&D\le D_0\\0,&D>D_0\end{cases}\qquad
+H_{\mathrm{B}}=\frac{1}{1+(D/D_0)^{2n}}\qquad
+H_{\mathrm{G}}=e^{-D^2/2D_0^2}.
+\label{eq:lp}
+\end{equation}
+We use $n=2$. The Gaussian filter equals a spatial Gaussian blur with standard deviation
+\begin{equation}
+s=\frac{1}{2\pi D_0}\ \text{pixels},
+\label{eq:spatial}
+\end{equation}
+so $D_0=0.1$ corresponds to $s=1.59$ pixels.
+
+\subsection{High-Boost Filter}
+Let $f_{\mathrm{LP}}$ be the low-pass version of $f$. The detail mask is $f-f_{\mathrm{LP}}$, and the enhanced image is
+\begin{equation}
+g=f+k\,(f-f_{\mathrm{LP}}).
+\label{eq:hb}
+\end{equation}
+With $k=1$ this is unsharp masking, and with $k>1$ it is high-boost filtering~\cite{Gonzalez2018Digital}. Taking the DFT of both sides gives the transfer function
+\begin{equation}
+H_{\mathrm{HB}}(u,v)=1+k\,[1-H_{\mathrm{LP}}(u,v)]=1+k\,H_{\mathrm{HP}}(u,v).
+\label{eq:hhb}
+\end{equation}
+At zero frequency $H_{\mathrm{HB}}=1$, so the mean brightness is kept. At high frequencies the gain tends to $1+k$. An older form uses a factor $A$: $g=Af-f_{\mathrm{LP}}$, with the transfer function $A-H_{\mathrm{LP}}$. Its gain at zero frequency is $A-1$, so the brightness changes unless $A=2$. Dividing by $A-1$ gives \cref{eq:hhb} with $k=1/(A-1)$ for $A>1$.
+
+\subsection{Why It Reduces Blur}
+\label{sec:whyblur}
+Suppose the image was blurred by a low-pass filter $B(u,v)$. Perfect restoration would multiply by $1/B$, which can be written as the series
+\begin{equation}
+\frac1B=1+(1-B)+(1-B)^2+\cdots,\qquad 0<B\le1.
+\label{eq:series}
+\end{equation}
+If $H_{\mathrm{LP}}$ is close to $B$, unsharp masking ($k=1$) is exactly the first two terms. A larger $k$ partly makes up for the missing terms. The match cannot hold everywhere: $1/B$ grows without limit, while the gain of \cref{eq:hhb} stops at $1+k$.
+
+\Cref{fig:transfer} shows this. In panel (c) the blur has a standard deviation of 1.5 pixels. With $k=1$ the combined response never exceeds 1. With $k=2$ it stays closer to 1 over a wider band, with a peak of 1.17. With $k=4$ it reaches 1.65 at $D=0.10$: mid frequencies become much stronger than in the original, which we see as halos.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/transfer.pdf}
+\caption{Transfer functions with $D_0=0.1$. (a) Three filter types. (b) Gaussian high-boost for three boosts, and the noise-limited filter of \cref{eq:limited} (dashed). (c) Response of a Gaussian blur of 1.5 pixels followed by each filter of (b). The dotted line is a perfect restoration.}
+\label{fig:transfer}
+\end{figure}
+
+\subsection{Noise and the Noise-Limited Filter}
+\label{sec:limited}
+White noise has equal power at all frequencies. If its standard deviation is $\sigma_n$ before filtering, then after filtering it is
+\begin{equation}
+\sigma_{\mathrm{out}}=\sigma_n\sqrt{\frac{1}{PQ}\sum_{u,v}H(u,v)^2}.
+\label{eq:noise}
+\end{equation}
+For $k=2$ and $D_0=0.1$ the factor is 2.89, close to the limit $1+k=3$, because most of the frequency plane lies above the cut-off. At the highest frequencies there is little image content left in a blurred photograph, so that gain is spent on noise. This suggests a second Gaussian low-pass filter with a higher cut-off $D_1$:
+\begin{equation}
+H_{\mathrm{NL}}(u,v)=\left[1+k\left(1-e^{-D^2/2D_0^2}\right)\right]e^{-D^2/2D_1^2}.
+\label{eq:limited}
+\end{equation}
+It boosts a middle band and falls to zero at the top (\cref{fig:transfer}b). With $D_1=0.2$ the noise factor for $k=2$ drops to 0.85. We do not claim this as a new filter. We test it because it follows directly from \cref{eq:noise}.
+
+\subsection{Quality Measures}
+For a reference $r$ and an image $g$ of $M\times N$ pixels with 8-bit values,
+\begin{equation}
+\mathrm{PSNR}=10\log_{10}\frac{255^2}{\mathrm{MSE}},\qquad
+\mathrm{MSE}=\frac{1}{MN}\sum_{x,y}[r(x,y)-g(x,y)]^2.
+\label{eq:psnr}
+\end{equation}
+SSIM is computed in a sliding window and averaged~\cite{Wang2004Image}:
+\begin{equation}
+\mathrm{SSIM}=\frac{(2\mu_r\mu_g+C_1)(2\sigma_{rg}+C_2)}{(\mu_r^2+\mu_g^2+C_1)(\sigma_r^2+\sigma_g^2+C_2)},
+\label{eq:ssim}
+\end{equation}
+where $\mu$, $\sigma^2$ and $\sigma_{rg}$ are local means, variances and covariance, $C_1=(0.01\cdot255)^2$ and $C_2=(0.03\cdot255)^2$. We use the Gaussian window with a standard deviation of 1.5 pixels from the original paper. Higher is better for both, and SSIM is 1 for identical images.
+
+\section{Proposed Algorithm}
+\label{sec:algorithm}
+\Cref{fig:flow} shows the steps and \cref{fig:steps} their effect on a photograph. For a grey image $f$ of $M\times N$ pixels, a boost $k$ and a cut-off $D_0$:
+\begin{enumerate}
+\item Pad $f$ to $2M\times2N$ by mirroring it at its borders.
+\item Compute the spectrum $F(u,v)$ with the FFT (\cref{eq:dft}).
+\item Compute the distance $D(u,v)$ for every frequency (\cref{eq:dist}).
+\item Build the low-pass filter $H_{\mathrm{LP}}$ (\cref{eq:lp}) and from it $H_{\mathrm{HB}}$ (\cref{eq:hhb}). If a noise limit $D_1$ is given, use \cref{eq:limited}.
+\item Multiply the spectrum by the filter, point by point.
+\item Apply the inverse FFT and keep the real result.
+\item Crop the padding, round, and clip the values to 0--255.
+\end{enumerate}
+For a colour image, steps 1--6 and the crop run on the luminance $Y=0.299R+0.587G+0.114B$. The change in $Y$ is then added to all three channels before rounding and clipping. This avoids coloured fringes, except where a channel is clipped.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\normalsize,node distance=5mm and 6mm,
+ b/.style={draw=usm,fill=tint,line width=.8pt,rounded corners=3pt,minimum height=12mm,minimum width=27mm,align=center,inner xsep=3pt},
+ a/.style={-{Stealth[length=2.4mm]},draw=usm,line width=.8pt}]
+\node[b](i){Input $f$\\$M\times N$};
+\node[b,right=of i](p){Mirror pad\\$2M\times2N$};
+\node[b,right=of p](f){FFT\\$F(u,v)$};
+\node[b,right=of f](m){Multiply\\$H\cdot F$};
+\node[b,below=of f](h){Filter $H_{\mathrm{HB}}$\\$1+k(1-H_{\mathrm{LP}})$};
+\node[b,below=of h](v){Inverse FFT};
+\node[b,left=of v](c){Crop, round,\\clip 0--255};
+\node[b,left=of c](o){Output $g$\\$M\times N$};
+\node[b,left=of h](k){Parameters\\$k$, $D_0$, type};
+\draw[a](i)--(p);\draw[a](p)--(f);\draw[a](f)--(m);\draw[a](k)--(h);
+\draw[a](h.east)-|([xshift=-5mm]m.south);\draw[a]([xshift=5mm]m.south)|-(v.east);
+\draw[a](v)--(c);\draw[a](c)--(o);
+\end{tikzpicture}
+\caption{Flow chart of the algorithm.}
+\label{fig:flow}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/steps.pdf}
+\caption{The steps on a blurred photograph, with $k=2$ and $D_0=0.1$. Spectra are shifted and on a logarithmic scale. In (c) dark is a gain of 1 and white a gain of 3. The outer part of the spectrum is brighter in (d) than in (b): the filter has raised the high frequencies.}
+\label{fig:steps}
+\end{figure}
+
+\Needspace*{15\baselineskip}
+\section{Python Implementation}
+\subsection{Program}
+The method is written in Python with NumPy only~\cite{Harris2020Array}. The central part is short:
+\begin{lstlisting}
+def highboost_transfer(d, k, d0, kind="gaussian", order=2, d1=None):
+    h = 1.0 + k * (1.0 - lowpass(d, d0, kind, order))
+    return h if d1 is None else h * lowpass(d, d1)
+
+spectrum = np.fft.rfft2(g)                     # g: padded image
+out = np.fft.irfft2(spectrum * transfer(distance(g.shape)), s=g.shape)
+\end{lstlisting}
+The image is real, so \texttt{rfft2} computes only half of the spectrum, and no shift is needed because $D$ is computed in the same order as the FFT output. The full listing is in Appendix~A. An image is enhanced from the command line with
+\begin{lstlisting}[language=bash]
+python3 highboost.py in.png out.png -k 2 --d0 0.1
+\end{lstlisting}
+On a $512\times512$ image it takes about 30~ms (median of 30 runs on one shared server).
+
+SciPy~\cite{Virtanen2020SciPy} provides the blur used to degrade the test images and scikit-image~\cite{VanDerWalt2014ScikitImage} provides SSIM.
+
+\subsection{Checks}
+\label{sec:implcheck}
+We checked the program in three ways.
+
+\textbf{Equal to the spatial form.} \Cref{eq:hb} was also computed in the spatial domain with SciPy's Gaussian of $s=1.59$ pixels. On the four test images the largest difference at any pixel is below 0.0001 grey levels.
+
+\textbf{Noise gain.} White noise was filtered and its standard deviation compared with \cref{eq:noise}. \Cref{tab:gain} shows agreement within 0.3\%.
+
+\begin{table}[!htbp]
+\caption{Noise gain $\sigma_{\mathrm{out}}/\sigma_n$ for $D_0=0.1$.}
+\label{tab:gain}
+\centering\normalsize\setlength{\tabcolsep}{14pt}
+\input{tables/gain}
+\end{table}
+
+\textbf{Padding.} We measured PSNR in a band of 8 pixels along the border of the enhanced test images ($\sigma_b=1.5$, $k=2$). It is 22.00~dB without padding, 18.15~dB with zero padding and 27.45~dB with mirror padding. Inside the band all three give 26.86~dB. Zero padding is the worst because the black frame creates a strong artificial edge, which the filter then sharpens. For this reason we use mirror padding.
+
+\section{Experimental Setup}
+\label{sec:setup}
+\textbf{Images.} All photographs are distributed with scikit-image~\cite{VanDerWalt2014ScikitImage} and are in the public domain, under CC0 or without known copyright restrictions. Four are used for scoring: Astronaut, Camera, Coins and Grass. Four others, Brick, Gravel, Chelsea and Coffee, are used only to choose parameters. Colour images are converted to grey for the scored tests.
+
+\textbf{Degradation.} Each image is blurred with a Gaussian of standard deviation $\sigma_b=1.0$, 1.5 or 2.0 pixels. White Gaussian noise with $\sigma_n=0$, 2, 5 or 10 grey levels is added, and the result is rounded to 8 bits. Then 16 pixels are removed on every side of both the degraded image and the reference. The borders thus contain light from outside the frame, as in a real camera, and mirror padding has no unfair advantage.
+
+\textbf{Methods.} We compare:
+\begin{itemize}
+\item unsharp masking ($k=1$) and high-boost filtering ($k=2$) with a Gaussian filter and $D_0=0.1$, values fixed before the tests;
+\item high-boost filtering with tuned $k$ and $D_0$, for the three filter types;
+\item the noise-limited filter of \cref{eq:limited}, and its low-pass part alone ($k=0$);
+\item spatial sharpening, in which a $3\times3$ Laplacian with a tuned weight is subtracted;
+\item a Wiener filter $B/(B^2+K)$ with a tuned constant $K$. It is told the exact blur, which is unknown in practice, so it serves as an upper guide and not as a competitor.
+\end{itemize}
+
+\textbf{Tuning.} For every blur and noise level, the parameters with the highest mean PSNR are selected from a fixed grid on $256\times256$ crops of the four tuning images. The grid has 88 combinations for high-boost ($k$ from 0.25 to 16, $D_0$ from 0.03 to 0.4) and 120 for the noise-limited filter. The choice is then scored on the four test images. Scores with noise are averaged over three noise patterns.
+
+\section{Results}
+\subsection{Original and Enhanced Images}
+\Cref{fig:enhanced} shows the four test images and \cref{tab:images} their scores for a blur of 1.5 pixels without noise. High-boost filtering with $k=2$ improves every image in both measures. The mean PSNR rises from 24.76 to 26.91~dB and the mean SSIM from 0.732 to 0.828. Hair, the camera, the reliefs on the coins and the blades of grass become clearer. Detail that the blur has removed completely does not return, so the enhanced images remain softer than the originals.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.9\textwidth]{figures/enhanced.pdf}
+\caption{Original, blurred ($\sigma_b=1.5$) and enhanced images ($D_0=0.1$), shown as $200\times200$ crops. PSNR and SSIM are for the whole image. With $k=4$ the edges have bright and dark halos.}
+\label{fig:enhanced}
+\end{figure}
+
+\begin{table}[!htbp]
+\caption{PSNR (dB) and SSIM for each test image. $\sigma_b=1.5$, no noise, $D_0=0.1$.}
+\label{tab:images}
+\centering\normalsize\setlength{\tabcolsep}{8pt}
+\input{tables/images}
+\end{table}
+
+With $k=4$ the images look sharper at first sight, but three of the four score lower in both measures than with $k=2$. \Cref{fig:profile} shows why. Along one row of Camera, $k=2$ brings the blurred curve close to the original. With $k=4$ the bright peak is clipped at 255 and the dark gap next to it at 0, although the original reaches neither value there. Grass is the exception in SSIM, which rises from 0.748 to 0.777, while its PSNR falls. It has fine texture everywhere, and the stronger filter restores more of its contrast.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/profile.pdf}
+\caption{Grey levels along part of one row of Camera ($\sigma_b=1.5$). A boost of 2 follows the original, and a boost of 4 overshoots.}
+\label{fig:profile}
+\end{figure}
+
+\subsection{Effect of the Boost}
+\label{sec:boost}
+\Cref{fig:sweep} gives the mean scores for boosts from 0 to 6 at a fixed cut-off. Without noise, PSNR is highest at $k=2$ and SSIM at $k=3$. SSIM accepts slightly stronger sharpening, which fits its design: it rewards restored local contrast and structure, while PSNR punishes every overshoot. With noise of $\sigma_n=2$ the best values fall to $k=1.5$ and $k=1$. With $\sigma_n=5$ PSNR gains only 0.13~dB at best and SSIM is highest with no enhancement at all. With $\sigma_n=10$ any boost makes both scores worse.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/sweep.pdf}
+\caption{Mean PSNR and SSIM of the four test images against the boost, for four noise levels ($\sigma_b=1.5$, $D_0=0.1$). Filled markers show the best value of each curve; $k=0$ is the unprocessed image.}
+\label{fig:sweep}
+\end{figure}
+
+\subsection{Comparison of Methods without Noise}
+\Cref{tab:clean} compares the methods at three blur levels. Tuned high-boost filtering gains 3.57, 2.69 and 2.28~dB over the blurred input. The fixed setting $k=2$ is good at $\sigma_b=1.5$ and 2.0 but too strong at $\sigma_b=1.0$, where it adds only 0.09~dB in PSNR and unsharp masking with $k=1$ adds 2.19~dB. The boost has to suit the blur.
+
+\begin{table}[!htbp]
+\caption{Mean PSNR (dB) and SSIM of the four test images without noise. Best in bold; the Wiener filter knows the blur and is not ranked.}
+\label{tab:clean}
+\centering\small\setlength{\tabcolsep}{6pt}
+\input{tables/clean}
+\end{table}
+
+The tuned Laplacian scores almost the same as tuned high-boost filtering: the largest difference is 0.17~dB in PSNR and 0.012 in SSIM. This is expected. For low frequencies $1-H_{\mathrm{G}}\approx D^2/2D_0^2$, and the response of a Laplacian also grows with $D^2$, so the two filters are alike where the blurred image still has content. The advantage of the frequency domain is thus control over the shape of the filter and not a higher score in itself. The Wiener filter is 1.04 to 2.03~dB better than tuned high-boost filtering, which shows what knowledge of the blur is worth.
+
+\subsection{Effect of the Filter Type}
+\Cref{fig:types} compares the three filter types with the same $k$ and $D_0$. The ideal filter produces ringing, seen as waves in the plain sky around the head, because its sharp cut-off corresponds to an oscillating pattern in the image. Butterworth and Gaussian filters show no visible ringing and score 1.5~dB higher on this image.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/types.pdf}
+\caption{Filter types on blurred Camera ($\sigma_b=1.5$, $k=2$, $D_0=0.1$), $150\times150$ crops with the PSNR and SSIM of the whole image. The ideal filter leaves waves in the sky.}
+\label{fig:types}
+\end{figure}
+
+When each type is tuned (\cref{tab:types}), Butterworth is first without noise with 27.98~dB, 0.53~dB above Gaussian, and the two are equal within 0.02~dB at $\sigma_n=2$. The ideal filter stays last, and the tuning gives it a small boost of 1 to keep the ringing low.
+
+\begin{table}[!htbp]
+\caption{Tuned filter types at $\sigma_b=1.5$. $k$ and $D_0$ are the values chosen without noise; the last two columns use values tuned for $\sigma_n=2$.}
+\label{tab:types}
+\centering\normalsize\setlength{\tabcolsep}{9pt}
+\input{tables/types}
+\end{table}
+
+\subsection{Images with Noise}
+\label{sec:noise}
+\Cref{tab:noise,fig:noise} show what happens when the blurred image is also noisy. The fixed high-boost filter still helps PSNR at $\sigma_n=2$ (+1.17~dB), but already lowers SSIM. It is worse than doing nothing by 1.48~dB at $\sigma_n=5$ and by 4.47~dB at $\sigma_n=10$. Tuning does not rescue it: the chosen boost drops to 0.25, the smallest value in the grid (\cref{tab:params}), so the best plain high-boost filter for a noisy image is almost no filter.
+
+\begin{table}[!htbp]
+\caption{Mean PSNR (dB) and SSIM of the four test images with noise, $\sigma_b=1.5$. Best in bold; the Wiener filter knows the blur and is not ranked.}
+\label{tab:noise}
+\centering\small\setlength{\tabcolsep}{6pt}
+\input{tables/noise}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/noise.pdf}
+\caption{Blurred and noisy images ($\sigma_b=1.5$, $\sigma_n=5$, one noise pattern) and three results. Plain high-boost filtering amplifies the grain; the noise-limited filter sharpens with much less of it.}
+\label{fig:noise}
+\end{figure}
+
+The noise-limited filter improves on the input in both measures at every noise level, by 1.69, 1.31 and 1.85~dB in PSNR. Part of this comes from removing noise, so we also scored its low-pass part alone. The full filter is better by 1.82, 1.19 and 0.98~dB, which means that the boost contributes even in the noisiest case. The same pattern holds for the other two blur levels. At $\sigma_n=10$ the noise-limited filter also passes the Wiener filter (24.87 against 23.97~dB). This does not make it a better method in general: our Wiener filter uses one constant $K$ for all frequencies and has one parameter to tune instead of three.
+
+\begin{table}[!htbp]
+\caption{Parameters chosen on the tuning images for $\sigma_b=1.5$.}
+\label{tab:params}
+\centering\normalsize\setlength{\tabcolsep}{12pt}
+\input{tables/params}
+\end{table}
+
+\Cref{tab:params} also shows a simple pattern. As noise grows, the limit $D_1$ moves down from 0.4 to 0.1, while $D_0$ stays at 0.2. In this test the right reaction to noise is to lower the upper limit and not the boost.
+
+\subsection{Photographs without a Reference}
+\label{sec:noref}
+\Cref{fig:noref} shows the method in its normal use, on photographs as they are, with no added blur. Fur, whiskers, wood grain and the reliefs on the coins stand out more. \Cref{tab:noref} lists figures that need no reference. The mean grey level changes by at most 1.1, as \cref{eq:hhb} predicts for a gain of 1 at zero frequency; the small change comes from clipping. Contrast and mean gradient rise with $k$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/noref.pdf}
+\caption{Photographs enhanced without a reference ($D_0=0.1$). Colour images are filtered in luminance.}
+\label{fig:noref}
+\end{figure}
+
+\begin{table}[!htbp]
+\caption{Measures without a reference, on luminance. Clipped: share of pixels at 0 or 255.}
+\label{tab:noref}
+\centering\small\setlength{\tabcolsep}{6pt}
+\input{tables/noref}
+\end{table}
+
+These figures describe the change and do not prove an improvement. The mean gradient would also rise if noise were added. Entropy is no safer: for Coins it goes up at $k=1$ and down again at $k=4$, where 13.94\% of the pixels are clipped. The clipped share is the most useful warning sign in the table, because clipped detail is lost.
+
+PSNR and SSIM are left out of \cref{tab:noref} on purpose. We filtered the four sharp test images and compared the results with their own inputs. PSNR falls from 31.14~dB at $k=0.5$ to 25.69, 20.84 and 16.84~dB at $k=1$, 2 and 4, and SSIM from 0.967 to 0.624. Measured this way, the best enhancement is none. A high PSNR against the unprocessed input therefore shows that an image was changed little and not that it was improved.
+
+\section{Discussion}
+The results agree with the theory. The filter can only amplify what is left in the spectrum. Without noise, the blurred image keeps weak but correct high frequencies, and raising them brings the image closer to the original. With noise, the same frequencies hold mostly grain, and \cref{eq:noise} predicts that a boost of 2 makes it almost three times stronger. Blur of 1.5 pixels with noise of only 5 grey levels is enough to turn a gain of about 2.1~dB into a loss of 1.5~dB.
+
+From these tests we draw the following advice:
+\begin{itemize}
+\item use a Gaussian or Butterworth filter, and avoid the ideal one because of ringing;
+\item start with $k=1$ to 2 and $D_0=0.1$ cycles per pixel, and lower $k$ if halos or clipped areas appear;
+\item match $D_0$ to the blur if it can be estimated: \cref{eq:spatial} converts a blur width to a cut-off;
+\item for noisy images, add the upper limit $D_1$ before reducing the boost;
+\item pad with a mirror image and not with zeros;
+\item use PSNR and SSIM only against a true reference.
+\end{itemize}
+
+\textbf{Limitations.} The scores are means of four test images, and the tuning used four others, so small differences between methods, such as those between the tuned Laplacian and tuned high-boost filter, should not be read as a ranking. The blur was Gaussian and the same over the whole image; motion blur and defocus have other shapes. The noise was white and Gaussian. The low-pass part used for comparison was tuned on a grid of five cut-offs. We did not run the adaptive methods of~\cite{Polesel2000Image,Deng2011Generalized,Ye2018Blurriness}, which change the boost from place to place, and no people were asked to judge the images.
+
+\section{Conclusion}
+High-boost filtering in the frequency domain multiplies the spectrum by $1+k(1-H_{\mathrm{LP}})$. It keeps the mean brightness and raises detail above the cut-off by up to $1+k$. Our Python program matches the spatial form of the method and the predicted noise gain. On four photographs blurred by 1.5 pixels, a boost of 2 raised the mean PSNR from 24.76 to 26.91~dB and the mean SSIM from 0.732 to 0.828. A boost of 4 produced halos and lower PSNR, and the ideal filter produced ringing. The method is sensitive to noise: at a noise level of 5 grey levels the same filter reduced PSNR by 1.48~dB. Adding an upper frequency limit solved most of this and gave a gain of 1.31~dB in the same case. Useful next steps are to estimate the blur and noise from the image, so that $k$, $D_0$ and $D_1$ can be set automatically, and to let the boost vary over the image.
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{References}
+{\raggedright\linespread{1.35}\selectfont
+\apptocmd{\thebibliography}{\setlength{\itemsep}{1pt plus 1pt}\setlength{\parsep}{0pt}}{}{}
+\bibliographystyle{IEEEtran}
+\bibliography{references}}
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Appendix A: Python Code}
+\section*{Appendix A: Python Code}
+File \texttt{highboost.py}, without its command-line part. The scripts of the experiments are supplied with the report.
+\lstinputlisting[lastline=69]{highboost.py}
+\end{document}

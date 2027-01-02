@@ -1,0 +1,16 @@
+[
+ {
+  "round": 1,
+  "changes": [
+   "Answered the 0 px question in the text",
+   "Moved floats next to their first mention",
+   "Set equation 3 on two lines"
+  ],
+  "needs new experiments": [
+   "BSDS500 or similar",
+   "several smoothing scales",
+   "median filter",
+   "timing in a browser"
+  ]
+ }
+]

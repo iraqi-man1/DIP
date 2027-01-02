@@ -1,0 +1,541 @@
+{
+ "Canny1986ComputationalApproach": {
+  "type": "article",
+  "title": "A Computational Approach to Edge Detection",
+  "authors": [
+   "Canny, John"
+  ],
+  "year": 1986,
+  "doi": "10.1109/TPAMI.1986.4767851",
+  "fields": {
+   "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "volume": "PAMI-8",
+   "number": 6,
+   "pages": "679--698"
+  },
+  "found_for": "Canny detector",
+  "checked": "Record and abstract"
+ },
+ "Abdou1979QuantitativeDesign": {
+  "type": "article",
+  "title": "Quantitative Design and Evaluation of Enhancement/Thresholding Edge Detectors",
+  "authors": [
+   "Abdou, Ikram E.",
+   "Pratt, William K."
+  ],
+  "year": 1979,
+  "doi": "10.1109/PROC.1979.11325",
+  "fields": {
+   "journal": "Proceedings of the IEEE",
+   "volume": 67,
+   "number": 5,
+   "pages": "753--763"
+  },
+  "found_for": "Evaluation",
+  "checked": "Record and abstract"
+ },
+ "Prewitt1970ObjectEnhancement": {
+  "type": "incollection",
+  "title": "Object Enhancement and Extraction",
+  "authors": [
+   "Prewitt, Judith M. S."
+  ],
+  "year": 1970,
+  "doi": "",
+  "fields": {
+   "booktitle": "Picture Processing and Psychopictorics",
+   "editor": "Lipkin, Bernice S. and Rosenfeld, Azriel",
+   "publisher": "Academic Press",
+   "address": "New York"
+  },
+  "found_for": "Prewitt operator",
+  "checked": "Secondary sources only"
+ },
+ "Sobel1968Isotropic": {
+  "type": "misc",
+  "title": "An Isotropic 3x3 Image Gradient Operator",
+  "authors": [
+   "Sobel, Irwin",
+   "Feldman, Gary"
+  ],
+  "year": 1968,
+  "doi": "",
+  "fields": {
+   "howpublished": "Presentation at the Stanford Artificial Intelligence Project (unpublished)"
+  },
+  "found_for": "Sobel operator",
+  "checked": "Secondary sources only"
+ },
+ "Marr1980TheoryEdge": {
+  "type": "article",
+  "title": "Theory of Edge Detection",
+  "authors": [
+   "Marr, David",
+   "Hildreth, Ellen"
+  ],
+  "year": 1980,
+  "doi": "10.1098/rspb.1980.0020",
+  "fields": {
+   "journal": "Proceedings of the Royal Society of London. Series B",
+   "volume": 207,
+   "number": 1167,
+   "pages": "187--217"
+  },
+  "found_for": "Background",
+  "checked": "Record and abstract"
+ },
+ "Torre1986EdgeDetection": {
+  "type": "article",
+  "title": "On Edge Detection",
+  "authors": [
+   "Torre, Vincent",
+   "Poggio, Tomaso A."
+  ],
+  "year": 1986,
+  "doi": "10.1109/TPAMI.1986.4767769",
+  "fields": {
+   "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "volume": "PAMI-8",
+   "number": 2,
+   "pages": "147--163"
+  },
+  "found_for": "Smoothing as regularisation",
+  "checked": "Record and abstract"
+ },
+ "Heath1997RobustVisual": {
+  "type": "article",
+  "title": "A Robust Visual Method for Assessing the Relative Performance of Edge-Detection Algorithms",
+  "authors": [
+   "Heath, Michael D.",
+   "Sarkar, Sudeep",
+   "Sanocki, Thomas",
+   "Bowyer, Kevin W."
+  ],
+  "year": 1997,
+  "doi": "10.1109/34.643893",
+  "fields": {
+   "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "volume": 19,
+   "number": 12,
+   "pages": "1338--1359"
+  },
+  "found_for": "Evaluation",
+  "checked": "Record and abstract"
+ },
+ "Bowyer1999EdgeDetector": {
+  "type": "inproceedings",
+  "title": "Edge Detector Evaluation Using Empirical ROC Curves",
+  "authors": [
+   "Bowyer, Kevin W.",
+   "Kranenburg, Christine",
+   "Dougherty, Sean"
+  ],
+  "year": 1999,
+  "doi": "10.1109/CVPR.1999.786963",
+  "fields": {
+   "booktitle": "Proc. IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR)",
+   "pages": "354--359"
+  },
+  "found_for": "Evaluation; parameters trained and tested on different images",
+  "checked": "Record and abstract"
+ },
+ "Martin2004LearningDetect": {
+  "type": "article",
+  "title": "Learning to Detect Natural Image Boundaries Using Local Brightness, Color, and Texture Cues",
+  "authors": [
+   "Martin, David R.",
+   "Fowlkes, Charless C.",
+   "Malik, Jitendra"
+  ],
+  "year": 2004,
+  "doi": "10.1109/TPAMI.2004.1273918",
+  "fields": {
+   "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "volume": 26,
+   "number": 5,
+   "pages": "530--549"
+  },
+  "found_for": "Precision-recall",
+  "checked": "Record and abstract"
+ },
+ "Arbelaez2011ContourDetection": {
+  "type": "article",
+  "title": "Contour Detection and Hierarchical Image Segmentation",
+  "authors": [
+   "Arbel{\\'a}ez, Pablo",
+   "Maire, Michael",
+   "Fowlkes, Charless",
+   "Malik, Jitendra"
+  ],
+  "year": 2011,
+  "doi": "10.1109/TPAMI.2010.161",
+  "fields": {
+   "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "volume": 33,
+   "number": 5,
+   "pages": "898--916"
+  },
+  "found_for": "Learned and cue-combining detectors",
+  "checked": "Record and abstract"
+ },
+ "LopezMolina2013QuantitativeError": {
+  "type": "article",
+  "title": "Quantitative Error Measures for Edge Detection",
+  "authors": [
+   "Lopez-Molina, Carlos",
+   "De Baets, Bernard",
+   "Bustince, Humberto"
+  ],
+  "year": 2013,
+  "doi": "10.1016/j.patcog.2012.10.027",
+  "fields": {
+   "journal": "Pattern Recognition",
+   "volume": 46,
+   "number": 4,
+   "pages": "1125--1139"
+  },
+  "found_for": "Evaluation",
+  "checked": "Record and abstract"
+ },
+ "Magnier2018ReviewSupervised": {
+  "type": "article",
+  "title": "A Review of Supervised Edge Detection Evaluation Methods and an Objective Comparison of Filtering Gradient Computations Using Hysteresis Thresholds",
+  "authors": [
+   "Magnier, Baptiste",
+   "Abdulrahman, Hasan",
+   "Montesinos, Philippe"
+  ],
+  "year": 2018,
+  "doi": "10.3390/jimaging4060074",
+  "fields": {
+   "journal": "Journal of Imaging",
+   "volume": 4,
+   "number": 6,
+   "pages": "74"
+  },
+  "found_for": "Evaluation",
+  "checked": "Record and abstract"
+ },
+ "Lampert2016EmpiricalStudy": {
+  "type": "article",
+  "title": "An Empirical Study Into Annotator Agreement, Ground Truth Estimation, and Algorithm Evaluation",
+  "authors": [
+   "Lampert, Thomas A.",
+   "Stumpf, Andr{\\'e}",
+   "Gan{\\c{c}}arski, Pierre"
+  ],
+  "year": 2016,
+  "doi": "10.1109/TIP.2016.2544703",
+  "fields": {
+   "journal": "IEEE Transactions on Image Processing",
+   "volume": 25,
+   "number": 6,
+   "pages": "2557--2572"
+  },
+  "found_for": "Ground truth",
+  "checked": "Record and abstract"
+ },
+ "Tariq2021QualityAssessment": {
+  "type": "article",
+  "title": "Quality Assessment Methods to Evaluate the Performance of Edge Detection Algorithms for Digital Image: A Systematic Literature Review",
+  "authors": [
+   "Tariq, Nazish",
+   "Hamzah, Rostam Affendi",
+   "Ng, Theam Foo",
+   "Wang, Shir Li",
+   "Ibrahim, Haidi"
+  ],
+  "year": 2021,
+  "doi": "10.1109/ACCESS.2021.3089210",
+  "fields": {
+   "journal": "IEEE Access",
+   "volume": 9,
+   "pages": "87763--87776"
+  },
+  "found_for": "Evaluation",
+  "checked": "Record and abstract"
+ },
+ "OSullivan2023EffectivenessEdge": {
+  "type": "inproceedings",
+  "title": "The Effectiveness of Edge Detection Evaluation Metrics for Automated Coastline Detection",
+  "authors": [
+   "O'Sullivan, Conor",
+   "Coveney, Seamus",
+   "Monteys, Xavier",
+   "Dev, Soumyabrata"
+  ],
+  "year": 2023,
+  "doi": "10.1109/PIERS59004.2023.10221292",
+  "fields": {
+   "booktitle": "2023 Photonics \\& Electromagnetics Research Symposium (PIERS)",
+   "pages": "31--40"
+  },
+  "found_for": "PSNR and SSIM as edge metrics",
+  "checked": "Record and abstract"
+ },
+ "Xie2015HolisticallyNested": {
+  "type": "inproceedings",
+  "title": "Holistically-Nested Edge Detection",
+  "authors": [
+   "Xie, Saining",
+   "Tu, Zhuowen"
+  ],
+  "year": 2015,
+  "doi": "10.1109/ICCV.2015.164",
+  "fields": {
+   "booktitle": "Proc. IEEE International Conference on Computer Vision (ICCV)",
+   "pages": "1395--1403"
+  },
+  "found_for": "Learned detectors",
+  "checked": "Record and abstract"
+ },
+ "Sun2022SurveyImage": {
+  "type": "article",
+  "title": "Survey of Image Edge Detection",
+  "authors": [
+   "Sun, Rui",
+   "Lei, Tao",
+   "Chen, Qi",
+   "Wang, Zexuan",
+   "Du, Xiaogang",
+   "Zhao, Weiqiang",
+   "Nandi, Asoke K."
+  ],
+  "year": 2022,
+  "doi": "10.3389/frsip.2022.826967",
+  "fields": {
+   "journal": "Frontiers in Signal Processing",
+   "volume": 2,
+   "pages": "826967"
+  },
+  "found_for": "Survey",
+  "checked": "Record and abstract"
+ },
+ "Diana2026ComparisonSobel": {
+  "type": "article",
+  "title": "Comparison of Sobel, Prewitt, and Canny Edge Detection Methods in Digital Images",
+  "authors": [
+   "Diana, Diana",
+   "Agustina, Delima",
+   "Situmorang, Dian Yunita",
+   "Kholid, Dasril",
+   "Pratama, Ahmad Rizki"
+  ],
+  "year": 2026,
+  "doi": "10.30871/jaic.v10i3.12860",
+  "fields": {
+   "journal": "Journal of Applied Informatics and Computing",
+   "volume": 10,
+   "number": 3,
+   "pages": "2424--2430"
+  },
+  "found_for": "Direct comparison",
+  "checked": "Record and abstract"
+ },
+ "Onyedinma2025ExploringEffectiveness": {
+  "type": "article",
+  "title": "Exploring the Effectiveness of Sobel, Canny, and Prewitt Edge Detection Algorithms on Digital Images",
+  "authors": [
+   "Onyedinma, Ebele G.",
+   "Asogwa, Doris C.",
+   "Onwumbiko, Joy N."
+  ],
+  "year": 2025,
+  "doi": "10.30574/wjaets.2025.15.1.0346",
+  "fields": {
+   "journal": "World Journal of Advanced Engineering Technology and Sciences",
+   "volume": 15,
+   "number": 1,
+   "pages": "1722--1730"
+  },
+  "found_for": "Direct comparison",
+  "checked": "Record and abstract"
+ },
+ "Ahmed2026ImageEdge": {
+  "type": "article",
+  "title": "Image Edge Detection Using Canny and Sobel Techniques",
+  "authors": [
+   "Ahmed, Ahmed Hamid"
+  ],
+  "year": 2026,
+  "doi": "10.63964/jatuc.43.2.2026.21",
+  "fields": {
+   "journal": "Journal of Al-Turath University College",
+   "volume": 43,
+   "number": 2,
+   "pages": "265--274"
+  },
+  "found_for": "Direct comparison",
+  "checked": "Record and abstract"
+ },
+ "Baareh2018PerformanceEvaluation": {
+  "type": "article",
+  "title": "Performance Evaluation of Edge Detection Using Sobel, Homogeneity and Prewitt Algorithms",
+  "authors": [
+   "Baareh, Abdel Karim M.",
+   "Al-Jarrah, Ahmad",
+   "Smadi, Ahmad M.",
+   "Shakah, Ghazi H."
+  ],
+  "year": 2018,
+  "doi": "10.4236/jsea.2018.1111032",
+  "fields": {
+   "journal": "Journal of Software Engineering and Applications",
+   "volume": 11,
+   "number": 11,
+   "pages": "537--551"
+  },
+  "found_for": "Direct comparison",
+  "checked": "Record and abstract"
+ },
+ "Utama2022EdgeDetection": {
+  "type": "article",
+  "title": "Edge Detection Comparative Analysis Using Roberts, Sobel, Prewitt, and Canny Methods",
+  "authors": [
+   "Utama, Kgs Muhammad Rizky Alditra",
+   "Umar, Rusydi",
+   "Yudhana, Anton"
+  ],
+  "year": 2022,
+  "doi": "10.14710/jtsiskom.2021.14209",
+  "fields": {
+   "journal": "Jurnal Teknologi dan Sistem Komputer",
+   "volume": 10,
+   "number": 2,
+   "pages": "67--71"
+  },
+  "found_for": "Direct comparison",
+  "checked": "Record and abstract"
+ },
+ "Pinastawa2024EdgeDetection": {
+  "type": "article",
+  "title": "Edge Detection Model Performance Using Canny, Prewitt and Sobel in Face Detection",
+  "authors": [
+   "Pinastawa, I Wayan Rangga",
+   "Pradana, Musthofa Galih",
+   "Khoironi, Khoironi"
+  ],
+  "year": 2024,
+  "doi": "10.33395/sinkron.v8i2.13497",
+  "fields": {
+   "journal": "Sinkron",
+   "volume": 8,
+   "number": 2,
+   "pages": "623--631"
+  },
+  "found_for": "Direct comparison",
+  "checked": "Record and abstract"
+ },
+ "Hoang2018MetaheuristicOptimized": {
+  "type": "article",
+  "title": "Metaheuristic Optimized Edge Detection for Recognition of Concrete Wall Cracks: A Comparative Study on the Performances of Roberts, Prewitt, Canny, and Sobel Algorithms",
+  "authors": [
+   "Hoang, Nhat-Duc",
+   "Nguyen, Quoc-Lam"
+  ],
+  "year": 2018,
+  "doi": "10.1155/2018/7163580",
+  "fields": {
+   "journal": "Advances in Civil Engineering",
+   "volume": 2018,
+   "pages": "7163580"
+  },
+  "found_for": "Tuned comparison",
+  "checked": "Record and abstract"
+ },
+ "Kalbasi2020NoiseRobust": {
+  "type": "article",
+  "title": "Noise-Robust, Reconfigurable Canny Edge Detection and Its Hardware Realization",
+  "authors": [
+   "Kalbasi, Mahdi",
+   "Nikmehr, Hooman"
+  ],
+  "year": 2020,
+  "doi": "10.1109/ACCESS.2020.2976860",
+  "fields": {
+   "journal": "IEEE Access",
+   "volume": 8,
+   "pages": "39934--39945"
+  },
+  "found_for": "Parameters",
+  "checked": "Record and abstract"
+ },
+ "Choi2023AdaptiveThreshold": {
+  "type": "article",
+  "title": "An Adaptive Threshold for the Canny Edge With Actor-Critic Algorithm",
+  "authors": [
+   "Choi, Keong-Hun",
+   "Ha, Jong-Eun"
+  ],
+  "year": 2023,
+  "doi": "10.1109/ACCESS.2023.3291593",
+  "fields": {
+   "journal": "IEEE Access",
+   "volume": 11,
+   "pages": "67058--67069"
+  },
+  "found_for": "Parameters",
+  "checked": "Record and abstract"
+ },
+ "Isar2021HyperanalyticWavelet": {
+  "type": "article",
+  "title": "Hyperanalytic Wavelet-Based Robust Edge Detection",
+  "authors": [
+   "Isar, Alexandru",
+   "Nafornita, Corina",
+   "Magu, Georgiana"
+  ],
+  "year": 2021,
+  "doi": "10.3390/rs13152888",
+  "fields": {
+   "journal": "Remote Sensing",
+   "volume": 13,
+   "number": 15,
+   "pages": "2888"
+  },
+  "found_for": "Limits of Gaussian smoothing",
+  "checked": "Record and abstract"
+ },
+ "Taheri2018OpenCVjs": {
+  "type": "inproceedings",
+  "title": "OpenCV.js: Computer Vision Processing for the Open Web Platform",
+  "authors": [
+   "Taheri, Sajjad",
+   "Vedienbaum, Alexander",
+   "Nicolau, Alexandru",
+   "Hu, Ningxin",
+   "Haghighat, Mohammad R."
+  ],
+  "year": 2018,
+  "doi": "10.1145/3204949.3208126",
+  "fields": {
+   "booktitle": "Proc. 9th ACM Multimedia Systems Conference (MMSys)",
+   "pages": "478--483"
+  },
+  "found_for": "Implementation",
+  "checked": "Record and abstract"
+ },
+ "VanDerWalt2014ScikitImage": {
+  "type": "article",
+  "title": "scikit-image: Image Processing in Python",
+  "authors": [
+   "van der Walt, St{\\'e}fan",
+   "Sch{\\\"o}nberger, Johannes L.",
+   "Nunez-Iglesias, Juan",
+   "Boulogne, Fran{\\c{c}}ois",
+   "Warner, Joshua D.",
+   "Yager, Neil",
+   "Gouillart, Emmanuelle",
+   "Yu, Tony"
+  ],
+  "year": 2014,
+  "doi": "10.7717/peerj.453",
+  "fields": {
+   "journal": "PeerJ",
+   "volume": 2,
+   "pages": "e453"
+  },
+  "found_for": "Sample images",
+  "checked": "Record and abstract"
+ }
+}
