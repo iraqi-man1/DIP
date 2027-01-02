@@ -11,11 +11,11 @@ L = lambda n: json.loads(Path(f'results/{n}.json').read_text())
 V = ['sobel', 'prewitt', 'canny', 'sobel_blur', 'prewitt_blur', 'canny_noblur']
 NAME = {'sobel': 'Sobel', 'prewitt': 'Prewitt', 'canny': 'Canny', 'sobel_blur': 'Sobel + smoothing',
         'prewitt_blur': 'Prewitt + smoothing', 'canny_noblur': 'Canny, no smoothing'}
-COL = {'sobel': '#2f74d0', 'prewitt': '#b9770e', 'canny': '#0f8a83'}
+COL = {'sobel': '#e07b00', 'prewitt': '#2a8c82', 'canny': '#4b2079'}
 STY = {'sobel': ('o', '-'), 'prewitt': ('s', '-'), 'canny': ('^', '-'), 'sobel_blur': ('o', '--'),
        'prewitt_blur': ('s', '--'), 'canny_noblur': ('^', '--')}
 base = lambda v: v.split('_')[0]
-plt.rcParams.update({'font.family': 'serif', 'font.serif': ['STIXGeneral'], 'mathtext.fontset': 'stix', 'font.size': 8.5,
+plt.rcParams.update({'font.family': 'serif', 'font.serif': ['STIXGeneral'], 'mathtext.fontset': 'stix', 'font.size': 10,
                      'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#e3e3e3',
                      'grid.linewidth': .5, 'axes.axisbelow': True, 'pdf.fonttype': 42})
 g, sp, clean, photos, kern, tim = (L(n) for n in ('noise_gaussian', 'noise_saltPepper', 'clean', 'photos', 'sobel_kernel', 'timing'))
@@ -29,7 +29,7 @@ def line(ax, v, x, y, sd=None, every=None):
 
 # Noise curves: the photograph (against own clean map) and the chart (against ground truth)
 ag, asp = L('astronaut_gaussian'), L('astronaut_saltPepper')
-fig, axs = plt.subplots(2, 2, figsize=(7.1, 2.8), sharey=True, sharex='col')
+fig, axs = plt.subplots(2, 2, figsize=(6.27, 4.6), sharey=True, sharex='col')
 for row, (dg, ds, ylab) in zip(axs, ((ag, asp, 'Astronaut:\nself-agreement'), (g, sp, 'Chart: F1'))):
     for ax, d, k in ((row[0], dg, 1), (row[1], ds, 100)):
         for v in V:
@@ -38,21 +38,21 @@ for row, (dg, ds, ylab) in zip(axs, ((ag, asp, 'Astronaut:\nself-agreement'), (g
     row[0].set_ylabel(ylab)
 axs[1, 0].set_xlabel('Gaussian noise, σ (grey levels)'); axs[1, 1].set_xlabel('Salt-and-pepper noise (% of pixels)')
 h, l = axs[0, 0].get_legend_handles_labels()
-fig.legend([x[0] for x in h], l, loc='upper center', ncol=6, frameon=False, fontsize=7.6, handlelength=2.6, columnspacing=1.2)
-fig.tight_layout(rect=(0, 0, 1, .94), w_pad=1.5, h_pad=.5); fig.savefig('figures/noise_curves.pdf'); plt.close()
+fig.legend([x[0] for x in h], l, loc='upper center', ncol=3, frameon=False, fontsize=9.5, handlelength=2.8, columnspacing=1.6)
+fig.tight_layout(rect=(0, 0, 1, .9), w_pad=1.5, h_pad=.5); fig.savefig('figures/noise_curves.pdf'); plt.close()
 
 # Threshold curves at sigma 20 and 40
-fig, axs = plt.subplots(2, 1, figsize=(3.45, 2.7), sharex=True)
+fig, axs = plt.subplots(1, 2, figsize=(6.27, 2.8), sharey=True)
 for ax, n, s in ((axs[0], 'gaussian20', 20), (axs[1], 'gaussian40', 40)):
     for v in ('sobel', 'canny', 'sobel_blur', 'canny_noblur'):
         c = [p for p in thr[n][v]['curve'] if p['t'] <= 200]
         line(ax, v, [p['t'] for p in c], [p['f1'] for p in c], every=6)
-    ax.axvline(30, color='#666', lw=.8, ls=':'); ax.set(ylabel='F1', ylim=(0, 1.02), xlim=(0, 200))
+    ax.axvline(30, color='#666', lw=.8, ls=':'); ax.set(xlabel='Threshold T (grey levels)', ylim=(0, 1.04), xlim=(0, 200))
     ax.text(198, .97, f'σ = {s}', ha='right', va='top')
-axs[0].text(32, .03, 'default', color='#555', fontsize=7.5)
-axs[1].set_xlabel('Threshold T (grey levels)')
+axs[0].text(32, .03, 'default', color='#555', fontsize=9)
+axs[0].set_ylabel('F1')
 h, l = axs[0].get_legend_handles_labels()
-fig.legend([x[0] for x in h], l, loc='upper center', ncol=2, frameon=False, fontsize=7.6, handlelength=2.6)
+fig.legend([x[0] for x in h], l, loc='upper center', ncol=4, frameon=False, fontsize=9.5, handlelength=2.8, columnspacing=1.4)
 fig.tight_layout(rect=(0, 0, 1, .91)); fig.savefig('figures/threshold_curves.pdf'); plt.close()
 
 # Edge maps, printed as black edges on white
@@ -62,22 +62,33 @@ def show(ax, f, inv, title=None, crop=None):
     ax.imshow(255 - a if inv else a, cmap='gray', vmin=0, vmax=255, interpolation='antialiased'); ax.grid(False)
     ax.set_xticks([]); ax.set_yticks([])
     for s in ax.spines.values(): s.set(visible=True, color='#999', lw=.4)
-    if title: ax.set_title(title, fontsize=8, pad=2.5)
+    if title: ax.set_title(title, fontsize=10, pad=3)
 order = ['sobel', 'prewitt', 'canny', 'sobel_blur', 'canny_noblur']
-fig, axs = plt.subplots(2, 2, figsize=(3.45, 2.0))
+fig, axs = plt.subplots(2, 2, figsize=(5.4, 3.35))
 for ax, (f, t) in zip(axs.flat, (('barn_gray', 'Input (Barn)'), ('barn_sobel', 'Sobel'), ('barn_prewitt', 'Prewitt'), ('barn_canny', 'Canny'))):
     show(ax, f, 'gray' not in f, t)
 fig.tight_layout(pad=.2, w_pad=.4, h_pad=.5); fig.savefig('figures/photo_maps.pdf', dpi=400); plt.close()
 
-# Astronaut: all six variants
-fig, axs = plt.subplots(2, 6, figsize=(7.1, 2.35))
-for r, (pre, lab) in enumerate((('astronaut_', 'Clean'), ('astronaut_noisy_', 'σ = 20'))):
-    for c, v in enumerate(['gray'] + order):
-        show(axs[r, c], pre + v, v != 'gray', ('Input' if v == 'gray' else NAME[v]) if r == 0 else None)
-    axs[r, 0].set_ylabel(lab, fontsize=8)
-fig.tight_layout(pad=.2, w_pad=.3, h_pad=.3); fig.savefig('figures/astronaut_maps.pdf', dpi=600); plt.close()
+# Astronaut: all six variants, each clean and noisy side by side
+fig, axs = plt.subplots(3, 4, figsize=(6.27, 5.25))
+for k, v in enumerate(['gray'] + order):
+    for n, (pre, lab) in enumerate((('astronaut_', 'clean'), ('astronaut_noisy_', 'σ = 20'))):
+        show(axs[k // 2, 2 * (k % 2) + n], pre + v, v != 'gray', f"{'Input' if v == 'gray' else NAME[v]}, {lab}".replace('Canny, no smoothing,', 'Canny, no smooth.,').replace('Sobel + smoothing', 'Sobel + smooth.'))
+fig.tight_layout(pad=.2, w_pad=.5, h_pad=.7); fig.savefig('figures/astronaut_maps.pdf', dpi=400); plt.close()
 
 # Tables
+def grid(name, spec, head, rows):
+    """Purple header, purple rules, every second row tinted. `head` and `rows` are lists of cell lists; (n, text) spans n columns."""
+    def cell(c, h):
+        n, t = c if isinstance(c, tuple) else (1, c)
+        t = f'\\hd{{{t}}}' if h and t else t
+        return f'\\multicolumn{{{n}}}{{c|}}{{{t}}}' if n > 1 else t
+    o = ['\\begin{tabular}{|' + '|'.join(spec) + '|}', '\\hline']
+    for r in head: o += ['\\rowcolor{usm}' + ' & '.join(cell(c, True) for c in r) + ' \\\\']
+    o += ['\\hline']
+    for k, r in enumerate(rows): o += [('\\rowcolor{tint}' if k % 2 else '') + ' & '.join(cell(c, False) for c in r) + ' \\\\', '\\hline']
+    Path(f'tables/{name}.tex').write_text('\n'.join(o + ['\\end{tabular}']) + '\n')
+
 def bold(vals, texts, best=max):
     b = best(round(x, 3) for x in vals)
     return [f'\\textbf{{{t}}}' if round(x, 3) == b else t for x, t in zip(vals, texts)]
@@ -87,9 +98,8 @@ cols = {k: bold([t1[v][k] for v in V], [f3(t1[v][k]) for v in V]) for k in ('p',
 c0 = bold([clean['tolerance'][0][v]['f1'] for v in V], [f3(clean['tolerance'][0][v]['f1']) for v in V])
 c2 = bold([clean['tolerance'][2][v]['f1'] for v in V], [f3(clean['tolerance'][2][v]['f1']) for v in V])
 for i, v in enumerate(V):
-    rows.append(f"{NAME[v]} & {cols['p'][i]} & {cols['r'][i]} & {cols['f1'][i]} & {c0[i]} & {c2[i]} & {t1[v]['density']:.2f} \\\\")
-    if i == 2: rows.append('\\midrule')
-Path('tables/clean.tex').write_text('\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n & \\multicolumn{3}{c}{1 px tolerance} & 0 px & 2 px & Edge \\\\\n\\cmidrule(lr){2-4}\nDetector & P & R & F1 & F1 & F1 & px (\\%) \\\\\n\\midrule\n' + '\n'.join(rows) + '\n\\bottomrule\n\\end{tabular}\n')
+    rows.append([NAME[v], cols['p'][i], cols['r'][i], cols['f1'][i], c0[i], c2[i], f"{t1[v]['density']:.2f}"])
+grid('clean', 'lcccccc', [['', (3, '1 px tolerance'), '0 px', '2 px', 'Edge'], ['Detector', 'P', 'R', 'F1', 'F1', 'F1', 'px (\\%)']], rows)
 
 conds = [('Clean', g[0], thr['clean']), ('Gaussian $\\sigma=20$', g[3], thr['gaussian20']), ('Gaussian $\\sigma=40$', g[5], thr['gaussian40']), ('Salt and pepper 5\\%', sp[3], thr['salt5'])]
 assert [c[1]['level'] for c in conds] == [0, 20, 40, .05]
@@ -100,22 +110,21 @@ for _, d, t in conds:
     for i, v in enumerate(V): cells[v] += [a[i], b[i], str(t[v]['best'])]
 rows = []
 for i, v in enumerate(V):
-    rows.append(f'{NAME[v]} & ' + ' & '.join(cells[v]) + ' \\\\')
-    if i == 2: rows.append('\\midrule')
-Path('tables/tuned.tex').write_text('\\begin{tabular}{@{}l' + 'ccr' * 4 + '@{}}\n\\toprule\n' + ''.join(f' & \\multicolumn{{3}}{{c}}{{{c[0]}}}' for c in conds) + ' \\\\\n' + ''.join(f'\\cmidrule(lr){{{2+3*i}-{4+3*i}}}' for i in range(4)) + '\nDetector' + ' & $T{=}30$ & Tuned & $T^{*}$' * 4 + ' \\\\\n\\midrule\n' + '\n'.join(rows) + '\n\\bottomrule\n\\end{tabular}\n')
+    rows.append([NAME[v]] + cells[v])
+grid('tuned', 'l' + 'ccc' * 4, [[''] + [(3, c[0]) for c in conds], ['Detector'] + ['$T{=}30$', 'Tuned', '$T^{*}$'] * 4], rows)
 
 rows = []
 for p in photos:
     D, S = p['density'], p['stability']
     s = bold([S[v]['f1']['mean'] for v in V[:3]], [f3(S[v]['f1']['mean']) for v in V[:3]])
-    rows.append(f"{p['id'].capitalize()} & {D['sobel']:.2f} & {D['prewitt']:.2f} & {D['canny']:.2f} & " + ' & '.join(s) + f" & {p['agreement']['all']:.1f} \\\\")
-Path('tables/photos.tex').write_text('\\begin{tabular}{@{}lccccccc@{}}\n\\toprule\n & \\multicolumn{3}{c}{Edge pixels (\\%)} & \\multicolumn{3}{c}{Self-agreement} & All 3 \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\nImage & S & P & C & S & P & C & (\\%) \\\\\n\\midrule\n' + '\n'.join(rows) + '\n\\bottomrule\n\\end{tabular}\n')
+    rows.append([p['id'].capitalize()] + [f'{D[v]:.2f}' for v in V[:3]] + s + [f"{p['agreement']['all']:.1f}"])
+grid('photos', 'lccccccc', [['', (3, 'Edge pixels (\\%)'), (3, 'Self-agreement'), 'All 3'], ['Image', 'Sobel', 'Prewitt', 'Canny', 'Sobel', 'Prewitt', 'Canny', '(\\%)']], rows)
 
 rows = []
 for p in tim['points']:
     T = p['timings']; m = [T[a]['median'] for a in V[:3]]
-    rows.append(f"${p['width']}\\times{p['height']}$ & " + ' & '.join(f"${T[a]['median']:.2f}\\pm{T[a]['sd']:.2f}$" for a in V[:3]) + f' & {m[2]/m[0]:.2f} \\\\')
-Path('tables/timing.tex').write_text('\\begin{tabular}{@{}lcccc@{}}\n\\toprule\nSize (px) & Sobel & Prewitt & Canny & C/S \\\\\n\\midrule\n' + '\n'.join(rows) + '\n\\bottomrule\n\\end{tabular}\n')
+    rows.append([f"${p['width']}\\times{p['height']}$"] + [f"${T[a]['median']:.2f}\\pm{T[a]['sd']:.2f}$" for a in V[:3]] + [f'{m[2]/m[0]:.2f}'])
+grid('timing', 'lcccc', [['Size (px)', 'Sobel', 'Prewitt', 'Canny', 'Canny/Sobel']], rows)
 
 # Experimental log
 w = [math.exp(-k * k / (2 * 1.4 ** 2)) for k in range(-2, 3)]; w = [x / sum(w) for x in w]; att = w[2] + w[1]

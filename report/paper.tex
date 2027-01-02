@@ -1,37 +1,93 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[12pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,booktabs,graphicx,cite,tikz,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,graphicx,cite,microtype,tikz}
+\usepackage[table]{xcolor}
+\usepackage{titlesec,caption,enumitem,etoolbox,needspace,indentfirst}
+\renewcommand{\citepunct}{], [}\renewcommand{\citedash}{]--[}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cleveref}
 \usetikzlibrary{positioning,arrows.meta,fit}
+\definecolor{usm}{HTML}{4B2079}
+\definecolor{tint}{HTML}{F1ECF8}
+\hypersetup{pdftitle={Comparison of Edge Detection Methods: Sobel, Prewitt, and Canny},pdfauthor={ALSARRAY ALI AHMED ALI}}
+
+% Text: 12 pt Times, 1.5 line spacing, first line indented
+\linespread{1.43}\selectfont
+\setlength{\parindent}{0.5in}\setlength{\parskip}{4pt plus 1pt}
+\setlist{itemsep=2pt,topsep=2pt,parsep=0pt,leftmargin=0.38in}
+\emergencystretch=1.5em
+\clubpenalty=10000 \widowpenalty=10000
+
+% Headings: purple, sections with a rule below
+\titleformat{\section}{\color{usm}\bfseries\large}{\thesection.}{0.35em}{}[{\vspace{1pt}\color{usm}\titlerule[0.8pt]}]
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titleformat{\subsection}{\color{usm}\bfseries\normalsize}{\thesubsection}{0.35em}{}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+
+\pretocmd{\section}{\Needspace*{6\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace*{3\baselineskip}}{}{}
+
+% Captions and tables
+\captionsetup{font={normalsize,stretch=1.1},labelsep=colon,justification=centering,skip=5pt}
+\renewcommand{\figurename}{Fig.}
 \crefname{figure}{Fig.}{Figs.}
 \crefname{table}{Table}{Tables}
 \crefname{equation}{}{}
-\setlength{\tabcolsep}{4pt}
+\arrayrulecolor{usm}\setlength{\arrayrulewidth}{1pt}\renewcommand{\arraystretch}{1.0}
+\newcommand{\hd}[1]{\textcolor{white}{\textbf{#1}}}
+\AtBeginEnvironment{tabular}{\linespread{1.1}\selectfont}
+\setlength{\textfloatsep}{14pt plus 2pt}\setlength{\intextsep}{12pt plus 2pt}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.75}
+
+% Contents as a table
+\makeatletter
+\newif\iftint
+\newcommand{\tocrow}[2]{\par\nointerlineskip\noindent
+  \iftint\def\rowbg{tint}\else\def\rowbg{white}\fi
+  {\setlength{\fboxsep}{5pt}\setlength{\fboxrule}{1pt}%
+  \fcolorbox{usm}{\rowbg}{\makebox[\dimexpr.87\textwidth-12pt][l]{\strut#1}}\kern-1pt
+  \fcolorbox{usm}{\rowbg}{\makebox[\dimexpr.13\textwidth-11pt][c]{\strut#2}}}\par\nointerlineskip\vskip-1pt
+  \iftint\global\tintfalse\else\global\tinttrue\fi}
+\newcommand{\tochead}{\par\noindent{\setlength{\fboxsep}{5pt}\setlength{\fboxrule}{1pt}%
+  \fcolorbox{usm}{usm}{\makebox[\dimexpr.87\textwidth-12pt][l]{\strut\hd{Section}}}\kern-1pt
+  \fcolorbox{usm}{usm}{\makebox[\dimexpr.13\textwidth-11pt][c]{\strut\hd{Page}}}}\par\nointerlineskip\vskip-1pt}
+\renewcommand{\l@section}[2]{\tocrow{\def\numberline##1{##1. }\textbf{#1}}{#2}}
+\renewcommand{\l@subsection}[2]{\tocrow{\def\numberline##1{##1 }\hspace{0.25in}#1}{#2}}
+\newcommand{\contentstable}{{\linespread{1.0}\selectfont\parskip=0pt
+  \section*{\Large Contents}\vspace{4pt}\tochead\@starttoc{toc}}}
+\makeatother
 
 \begin{document}
-\title{Comparison of Edge Detection Methods:\\ Sobel, Prewitt, and Canny}
-\author{\IEEEauthorblockN{Ali Ahmed Ali Al-Saray}
-\IEEEauthorblockA{Master of Science in Electronic Systems Design Engineering,
-Universiti Sains Malaysia (USM)\\
-Supervisor: Prof. Bayan Mahdi Al-Sabbar}}
-\maketitle
-
-\begin{abstract}
-Sobel, Prewitt and Canny are the edge detectors most often taught and compared, and Canny is usually reported as the most robust to noise. Most comparisons, however, run Canny with its built-in Gaussian smoothing and the other two without any. We compare the three detectors with EdgeLab, a browser tool we built on OpenCV.js, using one threshold scale for all of them and a synthetic chart whose edges are known exactly. We also test each detector with the smoothing step added or removed. On the clean chart the three are close (F1 of 0.922, 0.922 and 0.905 at a 1~px tolerance). With Gaussian noise of $\sigma=20$ grey levels, Canny keeps an F1 of 0.930 while Sobel and Prewitt fall to 0.316 and 0.356. Without smoothing, Canny falls further, to 0.140, and with smoothing Sobel rises to 0.819. At a fixed threshold, robustness therefore comes from the smoothing and not from the rest of Canny. When every threshold is tuned, Canny is still the best in all four conditions tested, because non-maximum suppression and hysteresis add to the gain from smoothing. The same test on a photograph, where only stability can be measured, also shows the gain from smoothing. In our WebAssembly build Canny costs only 1--13\% more time than Sobel up to one megapixel.
-\end{abstract}
-
-\begin{IEEEkeywords}
-edge detection, Sobel, Prewitt, Canny, noise robustness, ground truth, OpenCV.js
-\end{IEEEkeywords}
+\begin{titlepage}
+\centering\linespread{1.3}\selectfont\parskip=0pt
+\vspace*{0.35in}
+\includegraphics[width=4.37in]{images/usm-logo.png}\par\vspace{0.35in}
+{\LARGE\bfseries Comparison of Edge Detection Methods:\\[4pt] Sobel, Prewitt, and Canny\par}\vspace{0.5in}
+{\large\bfseries By:\\ ALSARRAY ALI AHMED ALI\par}
+(Identification No.: USM202611601, Matric No.: 26106727)\par\vspace{0.5in}
+{\Large\bfseries ASSIGNMENT\par}\vspace{0.2in}
+Course: Advanced Digital Signal and Image Processing\\
+Programme: Master of Science in Electronic Systems Design Engineering\\
+Offshore Al-Mustaqbal University\\
+Lecturer: Prof. Bayan Mahdi Al-Sabbar\par\vspace{0.4in}
+School of Electrical and Electronic Engineering\\
+Engineering Campus, Penang (partnered with Al-Mustaqbal University, Iraq)\\
+\textbf{UNIVERSITI SAINS MALAYSIA (USM)}\par\vspace{0.3in}
+\textbf{January 2027}
+\end{titlepage}
+\setcounter{page}{2}
+\contentstable
+\clearpage
 
 \section{Introduction}
 An edge is a place where image intensity changes sharply, usually because of an object boundary, a change of surface or a change of illumination~\cite{Marr1980TheoryEdge}. Edge maps feed segmentation, object detection and other later stages~\cite{Sun2022SurveyImage}. Learned detectors now lead the benchmarks on natural images~\cite{Xie2015HolisticallyNested,Sun2022SurveyImage}, but Sobel~\cite{Sobel1968Isotropic}, Prewitt~\cite{Prewitt1970ObjectEnhancement} and Canny~\cite{Canny1986ComputationalApproach} need no training data, are available in standard libraries, and remain the usual starting point in teaching.
 
 Many studies compare these three, and most prefer Canny~\cite{Diana2026ComparisonSobel,Onyedinma2025ExploringEffectiveness,Pinastawa2024EdgeDetection}. Three choices make such results hard to interpret. First, Canny includes Gaussian smoothing, while Sobel and Prewitt are normally applied to the raw image, so the comparison mixes the detector with a denoising step. Second, the detectors have thresholds on different scales, and a poor threshold can hide a good detector. Third, the score is often one that does not measure edge quality, such as the mean squared error (MSE) or the peak signal-to-noise ratio (PSNR), or it uses Canny's own output as the reference~\cite{Diana2026ComparisonSobel}.
 
-This paper addresses the three points in a small, controlled study. Our contributions are:
+This report addresses the three points in a small, controlled study. Our contributions are:
 \begin{itemize}
 \item a comparison of the three detectors on one threshold scale, scored against exact ground truth under two noise types and seven noise levels each;
 \item an ablation that adds the smoothing step to Sobel and Prewitt and removes it from Canny, which separates the effect of smoothing from that of non-maximum suppression and hysteresis;
@@ -73,18 +129,18 @@ The defaults are those of EdgeLab: $T=30$ for Sobel and Prewitt; a $5\times5$ Ga
 \subsection{Ablation}
 \Cref{fig:pipeline} shows the steps. We define three variants besides the defaults: \emph{Sobel + smoothing} and \emph{Prewitt + smoothing} apply Canny's Gaussian first, and \emph{Canny, no smoothing} omits it. Sobel + smoothing and Canny then share their first two steps and differ only in how the magnitude becomes a binary map.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}[font=\footnotesize,node distance=2.8mm,
- b/.style={draw,rounded corners=1.5pt,minimum height=8.5mm,align=center,inner xsep=3pt},
- o/.style={b,dashed}, a/.style={-{Stealth[length=1.6mm]}}]
+\begin{tikzpicture}[font=\normalsize,node distance=6mm,
+ b/.style={draw=usm,fill=tint,line width=.8pt,rounded corners=3pt,minimum height=12mm,align=center,inner xsep=6pt},
+ o/.style={b,dashed,fill=white}, a/.style={-{Stealth[length=2.4mm]},draw=usm,line width=.8pt}]
 \node[b](i){Grey\\image};
 \node[o,right=of i](g){Gaussian\\$5{\times}5$, $1.4$};
 \node[b,right=of g](d){Gradient\\magnitude};
-\node[b,above right=1.5mm and 4mm of d,minimum width=27mm](t){Single threshold $T$};
-\node[b,below right=1.5mm and 4mm of d,minimum width=27mm](n){Non-max.\ suppression,\\hysteresis $T_l,T_h$};
+\node[b,above right=2mm and 9mm of d,minimum width=46mm](t){Single threshold $T$};
+\node[b,below right=2mm and 9mm of d,minimum width=46mm](n){Non-max.\ suppression,\\hysteresis $T_l,T_h$};
 \draw[a](i)--(g);\draw[a](g)--(d);
-\draw[a](d.east)--++(2mm,0)|-(t.west);\draw[a](d.east)--++(2mm,0)|-(n.west);
+\draw[a](d.east)--++(4.5mm,0)|-(t.west);\draw[a](d.east)--++(4.5mm,0)|-(n.west);
 \node[above=.6mm of t,inner sep=1pt]{Sobel, Prewitt};
 \node[below=.6mm of n,inner sep=1pt]{Canny};
 \end{tikzpicture}
@@ -103,13 +159,6 @@ are precision and recall, and $F_1=2PQ/(P+Q)$. We use $\tau=1$~px unless stated 
 
 For photographs, which have no reference here, we report the share of pixels marked as edges, the share of marked pixels on which all three detectors agree (within one pixel), and \emph{self-agreement}: the F1 between a detector's output on a noisy image and its own output on the clean one. Self-agreement measures stability, not accuracy.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/astronaut_maps.pdf}
-\caption{Astronaut at the default thresholds, black edges on white. Top: original. Bottom: Gaussian noise, $\sigma=20$. Noise covers the Sobel and Prewitt maps with false edges, while Canny keeps the main contours. Adding smoothing to Sobel protects it, and removing smoothing makes Canny fail.}
-\label{fig:astronaut}
-\end{figure*}
-
 \section{Experimental Setup}
 \label{sec:setup}
 \textbf{Chart.} The test image is generated in code at $512\times384$ px, because no photograph comes with exact edges. It holds a square, a ring and a triangle, bars 12, 8, 6, 4, 3 and 2~px wide, a slanted slab, and four discs that are 48, 24, 12 and 6 grey levels brighter than the background. The background is a slow ramp from 96 to 128, which has a gradient but no edge. The reference has 4798 pixels.
@@ -118,46 +167,39 @@ For photographs, which have no reference here, we report the share of pixels mar
 
 \textbf{Threshold tuning.} To test whether a ranking is an effect of $T=30$, we vary $T$ over 70 values from 2 to 300 grey levels. For Canny, $T_h=T$ and the default ratio $T_l/T_h=50/120$ is kept. The value $T^*$ with the highest mean F1 on 10 noise patterns is then scored on 10 other patterns.
 
-\textbf{Photographs.} We use Camera, Coffee and Cell from scikit-image~\cite{VanDerWalt2014ScikitImage} and Barn from Wikimedia Commons, all in the public domain (CC0). We add Astronaut, a $512\times512$ public-domain NASA portrait of Eileen Collins, also distributed with scikit-image, and run the full noise test on it as well, with the same levels and 20 patterns.
+\textbf{Photographs.} We use Camera, Coffee and Cell from scikit-image~\cite{VanDerWalt2014ScikitImage} and Barn from Wikimedia Commons, all in the public domain (CC0). We add Astronaut, a $512\times512$ public-domain NASA portrait of Eileen Collins, also distributed with scikit-image (\cref{fig:astronaut}), and run the full noise test on it as well, with the same levels and 20 patterns.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/astronaut_maps.pdf}
+\caption{Astronaut at the default thresholds, black edges on white. Each pair shows the clean image and the image with Gaussian noise, $\sigma=20$. Noise covers the Sobel and Prewitt maps with false edges, while Canny keeps the main contours. Adding smoothing to Sobel protects it, and removing smoothing makes Canny fail.}
+\label{fig:astronaut}
+\end{figure}
 
 \textbf{Implementation.} All detectors and metrics are EdgeLab's own code, built on OpenCV.js 4.12, a WebAssembly build of OpenCV~\cite{Taheri2018OpenCVjs}. The experiments call that code from scripts in Node.js~22 on a 4-core Intel Xeon virtual machine at 2.10~GHz. The three F1 values that the site displays for the clean chart and for $\sigma=20$ are reproduced to the two decimals shown there.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/noise_curves.pdf}
-\caption{Noise test at the default thresholds: mean of 20 noise patterns, bars show one standard deviation (mostly smaller than the markers). Top: Astronaut, each detector against its own clean map (stability). Bottom: test chart, F1 against exact ground truth (accuracy). Solid: detectors as commonly used. Dashed: smoothing added to Sobel and Prewitt, or removed from Canny.}
-\label{fig:noise}
-\end{figure*}
 
 \section{Results}
 \subsection{Clean Image}
 \Cref{tab:clean} gives the scores without noise. At 1~px tolerance the three default detectors lie within 0.017 of each other. They fail in different ways. Canny marks no false edge (precision 1.000) with fewer than half as many pixels as Sobel, since its lines are one pixel wide. At 0~px tolerance, where the second pixel of a thick line counts as an error, Canny leads the default detectors with 0.738 against 0.631 and 0.622; Canny without smoothing reaches 0.826.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \caption{Clean chart, default thresholds. P: precision, R: recall. Best in bold.}
 \label{tab:clean}
-\centering\small\setlength{\tabcolsep}{3pt}
+\centering\normalsize\setlength{\tabcolsep}{7pt}
 \input{tables/clean}
 \end{table}
 
 Canny loses recall on low contrast. Of the four discs, Sobel and Prewitt find only the strongest (48 grey levels), and Canny finds none. Smoothing explains this: the $5\times5$ Gaussian spreads a step so that the largest response is $0.543h$. The 48-level disc then gives 26.0, below the threshold of 30, and the smallest step that can pass is 55.3 grey levels. The same loss appears in Sobel + smoothing. Smoothing also widens the band above the threshold, so without thinning the lines become thick and precision drops to 0.806. Canny without smoothing finds the 48-level disc but recovers only 51.9\% of the outline of the 2~px bar, because the two sides of so thin a bar merge into one ridge, of which non-maximum suppression keeps a single line. Every other variant recovers all bars.
 
-\begin{table*}[t]
-\caption{F1 at the default threshold (20 noise patterns) and at the tuned threshold $T^*$ (chosen on 10 patterns, scored on 10 others). $T^*$ is in grey levels. Best in bold.}
-\label{tab:tuned}
-\centering\small
-\input{tables/tuned}
-\end{table*}
-
 \subsection{Noise at Default Thresholds}
 \label{sec:noise}
 \Cref{fig:noise} shows the effect of noise. We first take the chart (bottom row), where accuracy can be measured. Up to $\sigma=10$ the default detectors are equally good. At $\sigma=20$ Sobel and Prewitt fall to $0.316\pm0.002$ and $0.356\pm0.002$ while Canny stays at $0.930\pm0.001$. The loss is one of precision: Sobel's recall is 0.969, but 25.3\% of all pixels are marked, and only 18.9\% of those are near an edge. Salt-and-pepper noise is harder. Corrupting 1\% of the pixels is enough to bring Sobel to 0.552, and Canny falls to 0.454 at 10\%.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\columnwidth]{figures/threshold_curves.pdf}
-\caption{F1 against threshold for two noise levels (tuning patterns). Without smoothing, the best threshold moves far from the default of 30 as noise grows. With smoothing it stays near it.}
-\label{fig:threshold}
+\includegraphics[width=\textwidth]{figures/noise_curves.pdf}
+\caption{Noise test at the default thresholds: mean of 20 noise patterns, bars show one standard deviation (mostly smaller than the markers). Top: Astronaut, each detector against its own clean map (stability). Bottom: test chart, F1 against exact ground truth (accuracy). Solid: detectors as commonly used. Dashed: smoothing added to Sobel and Prewitt, or removed from Canny.}
+\label{fig:noise}
 \end{figure}
 
 The dashed curves change the interpretation. Without smoothing, Canny drops to 0.140 at $\sigma=20$, below Sobel and Prewitt. The likely cause is hysteresis: the lower threshold of 12.5 lets chains of weak noise pixels join the map, which has 34.5\% of its pixels marked against 25.3\% for Sobel. With smoothing, Sobel and Prewitt barely react up to $\sigma=30$ (0.815 and 0.814), and from $\sigma=40$ they score above the default Canny (0.802 and 0.803 against 0.660). At a fixed threshold, robustness to noise follows the smoothing step, whichever detector it is attached to.
@@ -168,21 +210,21 @@ A larger Sobel mask also smooths. At $\sigma=20$, F1 rises from 0.316 ($3\times3
 
 \subsection{Tuned Thresholds}
 \label{sec:tuned}
-\begin{table}[t]
-\caption{Photographs at default thresholds. S, P, C: Sobel, Prewitt, Canny. Self-agreement: F1 with the detector's own clean output at $\sigma=20$, mean of 10 patterns. All 3: share of marked pixels found by all detectors.}
-\label{tab:photos}
-\centering\small\setlength{\tabcolsep}{3pt}
-\input{tables/photos}
+A fixed threshold penalises detectors whose best value lies elsewhere. \Cref{tab:tuned} and \cref{fig:threshold} show how much. At $\sigma=20$ plain Sobel recovers from 0.316 to 0.897 once $T$ is raised to 64, so most of its failure at the default setting was a matter of the threshold. The price is contrast: at $T=64$ a clean step must exceed 64 grey levels to be found.
+
+\begin{table}[!htbp]
+\caption{F1 at the default threshold (20 noise patterns) and at the tuned threshold $T^*$ (chosen on 10 patterns, scored on 10 others). $T^*$ is in grey levels. Best in bold.}
+\label{tab:tuned}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\input{tables/tuned}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\columnwidth]{figures/photo_maps.pdf}
-\caption{Barn at default thresholds, black edges on white. Sobel and Prewitt are almost identical. Canny draws thin lines and marks less of the grass and wood texture.}
-\label{fig:photo}
+\includegraphics[width=\textwidth]{figures/threshold_curves.pdf}
+\caption{F1 against threshold for two noise levels (tuning patterns). Without smoothing, the best threshold moves far from the default of 30 as noise grows. With smoothing it stays near it.}
+\label{fig:threshold}
 \end{figure}
-
-A fixed threshold penalises detectors whose best value lies elsewhere. \Cref{tab:tuned} and \cref{fig:threshold} show how much. At $\sigma=20$ plain Sobel recovers from 0.316 to 0.897 once $T$ is raised to 64, so most of its failure at the default setting was a matter of the threshold. The price is contrast: at $T=64$ a clean step must exceed 64 grey levels to be found.
 
 With tuning, the default Canny pipeline is the best variant in every condition. The case for smoothed Sobel at $\sigma=40$ disappears: Canny reaches 0.891 at $T^*=44$, against 0.804. The four combinations at $\sigma=40$ separate the two components:
 \begin{itemize}
@@ -194,14 +236,21 @@ Both help, and the second needs the first. Smoothing has a further practical val
 On the clean chart smoothing brings Sobel no benefit. Its tuned F1 is 0.830 with smoothing and 0.986 without, because thick lines cost precision. Clean and synthetic images tolerate very low thresholds (2 to 4 grey levels), which would not be usable on a photograph.
 
 \subsection{Photographs}
-\begin{table}[t]
-\caption{Time from greyscale image to edge map in ms: median $\pm$ standard deviation of 50 samples. C/S: ratio of Canny to Sobel.}
-\label{tab:timing}
-\centering\small\setlength{\tabcolsep}{2.5pt}
-\input{tables/timing}
+The photographs agree with the chart where the two can be compared (\cref{tab:photos,fig:photo}). Sobel marks 1.6 to 3.8 times as many pixels as Canny. Between 52.1\% and 75.1\% of the marked pixels are found by all three detectors, so they mostly differ in line width and texture and not in the main contours. Of the three default detectors, Canny is the most stable under noise in all five images. Sobel + smoothing scores higher still (0.849 to 0.991), as on the chart at a fixed threshold, helped by thick lines that overlap easily within the tolerance. The gap is widest for Cell, a microscope image with few and soft edges, where the noise adds far more pixels than the 0.20\% that Sobel marks in the clean image.
+
+\begin{table}[!htbp]
+\caption{Photographs at default thresholds. Self-agreement: F1 with the detector's own clean output at $\sigma=20$, mean of 10 patterns. All 3: share of marked pixels found by all detectors.}
+\label{tab:photos}
+\centering\normalsize\setlength{\tabcolsep}{6pt}
+\input{tables/photos}
 \end{table}
 
-The photographs agree with the chart where the two can be compared (\cref{tab:photos,fig:photo}). Sobel marks 1.6 to 3.8 times as many pixels as Canny. Between 52.1\% and 75.1\% of the marked pixels are found by all three detectors, so they mostly differ in line width and texture and not in the main contours. Of the three default detectors, Canny is the most stable under noise in all five images. Sobel + smoothing scores higher still (0.849 to 0.991), as on the chart at a fixed threshold, helped by thick lines that overlap easily within the tolerance. The gap is widest for Cell, a microscope image with few and soft edges, where the noise adds far more pixels than the 0.20\% that Sobel marks in the clean image.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.86\textwidth]{figures/photo_maps.pdf}
+\caption{Barn at default thresholds, black edges on white. Sobel and Prewitt are almost identical. Canny draws thin lines and marks less of the grass and wood texture.}
+\label{fig:photo}
+\end{figure}
 
 \textbf{Full noise test on a photograph.} \Cref{fig:astronaut} shows the edge maps of Astronaut and the top row of \cref{fig:noise} its scores. Without noise all three detectors outline the person, the flag, the helmet and the shuttle model. They differ most on fine texture: in a patch of the hair Sobel marks 27.6\% of the pixels, Prewitt 26.3\% and Canny 9.5\%. Up to $\sigma=10$ they are about equally stable (0.951, 0.958 and 0.958). At $\sigma=30$ Sobel and Prewitt fall to 0.542 and 0.558 while Canny keeps 0.843, and at $\sigma=60$ all three are below 0.47. The ablation gives the same picture as the chart: Canny without smoothing is the least stable variant at every Gaussian level, and Sobel + smoothing the most stable together with Prewitt + smoothing (0.968 and 0.969 at $\sigma=30$).
 
@@ -209,6 +258,13 @@ Salt-and-pepper noise gives a different order. Canny leads the default detectors
 
 \subsection{Processing Time}
 \Cref{tab:timing} shows a smaller cost for Canny than the 1.6 to 4 times reported elsewhere~\cite{Diana2026ComparisonSobel,Ahmed2026ImageEdge}. Up to one megapixel Canny takes 1--13\% longer than Sobel, which is within one standard deviation at every size except $256\times256$. At four megapixels it takes 26\% longer, with a large spread. A likely reason, which we did not profile, is the implementation: our Sobel and Prewitt paths compute a floating-point gradient, a square root and a conversion in separate library calls, whereas Canny is a single optimised function. The result describes this build and not the algorithms in general, and it warns against carrying speed rankings from one library to another.
+
+\begin{table}[!htbp]
+\caption{Time from greyscale image to edge map in ms: median $\pm$ standard deviation of 50 samples.}
+\label{tab:timing}
+\centering\normalsize\setlength{\tabcolsep}{9pt}
+\input{tables/timing}
+\end{table}
 
 \section{Discussion}
 The common statement that Canny is robust to noise is correct for the usual pipeline, but it should be credited to the right step. In a fair pairing, with the same smoothing and tuned thresholds, Canny's advantage over Sobel at $\sigma=20$ is 0.937 against 0.821, and it comes from thin, connected lines. For practice we draw the following from these tests:
@@ -222,8 +278,12 @@ The common statement that Canny is robust to noise is correct for the usual pipe
 \textbf{Limitations.} Accuracy was measured on one synthetic chart with ideal steps, no blur and simple shapes. The standard deviations describe variation between noise patterns, not between images, and the photograph tests measure stability and not accuracy, and the rankings may differ on natural scenes with annotated boundaries such as the Berkeley data~\cite{Arbelaez2011ContourDetection}. Only one smoothing scale was tested, the ratio of Canny's thresholds was fixed, and a median filter, the usual remedy for salt-and-pepper noise, was not included. The tolerant F1 penalises thick lines, which matters less if a later stage thins them. Times come from Node.js on a shared virtual machine and not from a browser on a personal computer.
 
 \section{Conclusion}
-We compared Sobel, Prewitt and Canny on one threshold scale and against exact ground truth. Without noise they score alike. With noise at the default thresholds, the smoothing step decides the result: Canny without it fails sooner than Sobel, and Sobel with it remains usable. With tuned thresholds the full Canny pipeline is the best in every condition tested, since thinning and hysteresis add to what smoothing provides. The next steps are to repeat the ablation on annotated natural images, to vary the smoothing scale together with the thresholds, and to add median filtering for impulse noise.
+We compared Sobel, Prewitt and Canny on one threshold scale and against exact ground truth. Without noise they score alike, with F1 of 0.922, 0.922 and 0.905. With Gaussian noise of $\sigma=20$ at the default thresholds, Canny keeps 0.930 while Sobel and Prewitt fall to 0.316 and 0.356. The smoothing step decides this result: Canny without it falls to 0.140, and Sobel with it rises to 0.819. With tuned thresholds the full Canny pipeline is the best in every condition tested, since thinning and hysteresis add to what smoothing provides. The next steps are to repeat the ablation on annotated natural images, to vary the smoothing scale together with the thresholds, and to add median filtering for impulse noise.
 
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{References}
+{\raggedright\linespread{1.35}\selectfont
+\apptocmd{\thebibliography}{\setlength{\itemsep}{1pt plus 1pt}\setlength{\parsep}{0pt}}{}{}
 \bibliographystyle{IEEEtran}
-\bibliography{references}
+\bibliography{references}}
 \end{document}
