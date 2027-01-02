@@ -2,6 +2,8 @@
 
 An interactive tool for comparing the Sobel, Prewitt and Canny edge detectors, built for teaching and coursework in digital image processing. All processing runs in the browser with OpenCV.js 4.12. Images are never uploaded.
 
+**Live site: [edgelab-edge-detection.netlify.app](https://edgelab-edge-detection.netlify.app)**
+
 ## Run it
 
 ```bash
